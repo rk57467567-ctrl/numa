@@ -243,6 +243,14 @@ body{background:radial-gradient(120% 55% at 50% -8%,color-mix(in srgb,var(--acce
 .lnk{color:var(--accent);font-weight:500;padding:10px}
 .op{display:flex;align-items:center;gap:12px;padding:12px 16px;text-align:left}.op .tx{flex:1;min-width:0}.op b{display:block;font-weight:500}.op small{display:block;color:var(--mut);font-size:12.5px}
 .amt{font-weight:500}.amt.in{color:#3fb86a}.amt.out{color:#e5484d}
+.phead{--p:0;--ar:1;position:relative}
+.pcover{position:relative;display:grid;place-items:center;left:50%;transform:translateX(-50%);width:calc(92px + (100% - 68px)*var(--p));height:auto;aspect-ratio:var(--ar);margin:calc(14px*(1 - var(--p))) 0 calc(8px*(1 - var(--p)));border-radius:calc(50%*(1 - var(--p)));overflow:hidden;background:var(--accent) center/cover;color:var(--on);font-weight:600;cursor:pointer;font-size:calc(36px + 74px*var(--p));box-shadow:0 0 30px color-mix(in srgb,var(--accent) calc(38%*(1 - var(--p))),transparent)}
+.pcover::after{content:"";position:absolute;left:0;right:0;bottom:0;height:55%;background:linear-gradient(transparent,rgba(0,0,0,.78));opacity:var(--p);pointer-events:none}
+.pinfo{position:relative;width:fit-content;left:calc(50%*(1 - var(--p)));transform:translateX(calc(-50%*(1 - var(--p))));padding:0 calc(6px*var(--p));margin-top:calc(-84px*var(--p));color:color-mix(in srgb,#fff calc(var(--p)*100%),var(--fg))}
+.pname{color:inherit;font-size:calc(20px + 4px*var(--p))}
+.pst{color:color-mix(in srgb,#fff calc(var(--p)*90%),var(--mut))}
+.rt path{fill:color-mix(in srgb,#fff calc(var(--p)*100%),var(--fg))!important}
+.rt text{fill:color-mix(in srgb,#000 calc(var(--p)*100%),var(--bg))!important}
 </style>
 </head>
 <body>
@@ -289,7 +297,7 @@ const db={
  async claim(n,name){try{await runTransaction(fs,async tx=>{const r=doc(fs,'numbers',n);if((await tx.get(r)).exists())throw 'taken';tx.set(r,{uid:U.uid});tx.set(doc(fs,'users',U.uid),{number:n,name,stars:100,created:Date.now()})});return true}catch(e){return false}},
  async find(q){const t=q.trim().toLowerCase().replace(/^@/,'');if(!t)return null;let uid=null;const d=t.replace(/\D/g,'');
   if(/^[\d\s+()-]+$/.test(t)){for(const n of[d,d.startsWith('888')?d.slice(3):'']){if(n.length<4)continue;const x=await getDoc(doc(fs,'numbers',n));if(x.exists()){uid=x.data().uid;break}}}
-  else{const x=await getDoc(doc(fs,'usernames',t));if(x.exists())uid=x.data().uid}
+  else{const x=await getDoc(doc(fs,'usernames',t));if(x.exists()){const v=x.data();if(v.ch){const c=await getDoc(doc(fs,'channels',v.ch));if(!c.exists())return null;const cd=c.data();return {channel:true,...(CHN[c.id]=Object.assign(CHN[c.id]||{},cd,{id:c.id,lts:tms(cd.lts)}))}}uid=v.uid}}
   return uid?getPeer(uid):null}
 };
 async function setStars(n,op){S.stars=n;S.me.stars=n;if(op)S.me.ops=[...(S.me.ops||[]),op].slice(-60);cacheMe();await updateDoc(doc(fs,'users',U.uid),op?{stars:n,ops:S.me.ops}:{stars:n})}
@@ -370,6 +378,20 @@ function chatList(){
 function search(){
  return hd('Контакты')+`<div class="sc"><input class="inp" id="q" placeholder="Номер или @юзернейм" autocomplete="off"><div id="res" class="mut" style="padding:16px 4px">Введи номер, например 1234, или юзернейм</div><div class="grp">${item('mega','Создать канал','Публикации для подписчиков','sub','newch')}</div></div>`;
 }
+function initPhead(){const ph=$('.phead'),sc=$('.sc');if(!ph||!sc)return;
+ let P=0,y0=0,p0=0,act=false,dec=false,last=0,dir=0,raf=0;const R=240;
+ const ap=v=>{P=Math.max(0,Math.min(1,v));V.pp=P;ph.style.setProperty('--p',P);ph.style.setProperty('--ar',1/(1+.12*P))};
+ const to=v=>{cancelAnimationFrame(raf);const f=P,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/320),e=1-Math.pow(1-k,3);ap(f+(v-f)*e);if(k<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
+ ph._to=to;ph._P=()=>P;ap(V.pp||0);
+ sc.addEventListener('touchstart',e=>{cancelAnimationFrame(raf);y0=last=e.touches[0].clientY;p0=P;act=false;dec=false;dir=0},{passive:true});
+ sc.addEventListener('touchmove',e=>{const y=e.touches[0].clientY,dy=y-y0;
+  if(!dec&&Math.abs(dy)>5){dec=true;act=(sc.scrollTop<=0&&dy>0)||p0>0}
+  if(!act)return;
+  e.preventDefault();if(Math.abs(y-last)>1)dir=y>last?1:-1;last=y;ap(p0+dy/R)},{passive:false});
+ const end=()=>{if(!act)return;act=false;to(dir>0?(P>.2?1:0):dir<0?(P<.8?0:1):Math.round(P))};
+ sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
+ sc.addEventListener('scroll',()=>{if(sc.scrollTop>40&&P>0)to(0)});
+}
 const shield=n=>`<span class="rt" data-a="rtinfo"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5.2-3.4 8.6-8 10-4.6-1.4-8-4.8-8-10v-6z" style="fill:var(--fg)"/><text x="12" y="14.5" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:var(--bg)">${n}</text></svg></span>`;
 const rate=(p,g,s)=>1+Math.floor((g*3+s*2+(p.photo?2:0)+(p.bio?1:0)+(p.user?1:0))/4);
 const phead=o=>`<div class="phead"><div class="pcover" data-a="pfull"${o.photo?` style="background-image:url(${esc(o.photo)})"`:''}>${o.photo?'':esc(o.init)}</div><div class="pinfo"><h2 class="pname">${esc(o.name)}</h2><div class="pst">${o.sub}</div></div></div>`;
@@ -405,7 +427,7 @@ function settings(){
  <div class="grp">${item('profile','Аккаунт','Номер, юзернейм, «О себе»','sub','edit')}${item('chats','Настройки чатов','Цвет, ночной режим, размер текста','sub','chatset')}${item('key','Конфиденциальность','Номер, онлайн, поиск','sub','priv')}${item('bell','Уведомления','Звуки, звонки, счётчик сообщений','soon')}${item('pie','Данные и память','Загрузка медиафайлов','soon')}${item('folder','Папки с чатами','Сортировка чатов по папкам','soon')}${item('dev','Устройства','Активные сеансы','soon')}${item('bat','Энергосбережение','Экономия при низком заряде','soon')}${item('globe','Язык','Русский','soon')}</div>
  <div class="grp">${item('star','Numa Premium','','soon')}${item('star','Звёзды Numa',S.stars+' ★','sub','stars')}${item('globe','TON','Кошелёк','sub','ton')}${item('shop','Numa для бизнеса','','soon')}${item('gift','Отправить подарок','','sub','gifts')}</div>
  <div class="grp"><div class="gt">Помощь</div>${item('chats','Задать вопрос','','soon')}${item('help','Вопросы о Numa','','soon')}${item('out','Выйти','','logout')}</div>
- <p class="mut" style="font-size:.85em">Numa 0.8</p></div>`;
+ <p class="mut" style="font-size:.85em">Numa 0.8.1</p></div>`;
 }
 function story(i){
  const s=S.stories[+i];if(!s)return hd('Публикация',1);
@@ -501,7 +523,7 @@ function render(){
   r.className='mut';r.textContent='Ищу…';
   tm=setTimeout(async()=>{let u=null;try{u=await db.find(q.value)}catch(e){}if(!$('#q'))return;
    r.innerHTML=u?(u.channel?`<button class="li" data-a="och" data-g="${u.id}">${cav(u)}<div class="tx"><b>${I('mega')}${esc(u.name)}</b><span class="s">Канал · @${esc(u.handle)}</span></div></button>`:`<button class="li" data-a="open" data-g="${u.uid}">${pav(u)}<div class="tx"><b>${esc(u.name)}${u.uid===U.uid?' (это ты)':''}</b><span class="s">${fmt(u.number)}${u.user?' · @'+esc(u.user):''}</span></div></button>`):'Никого не нашли. Проверь номер или юзернейм';r.className=u?'':'mut'},350)};
- const pc=$('.phead'),sc0=$('.sc');if(pc&&sc0){let y0=null;sc0.addEventListener('touchstart',e=>{y0=sc0.scrollTop<=0?e.touches[0].clientY:null},{passive:true});sc0.addEventListener('touchmove',e=>{if(y0!=null&&e.touches[0].clientY-y0>60){pc.classList.add('full');y0=null}},{passive:true});sc0.addEventListener('scroll',()=>{if(sc0.scrollTop>60)pc.classList.remove('full')})}
+ initPhead();
  const cph=$('#cph');if(cph)cph.onchange=()=>{const f=cph.files[0],id=V.sub.split(':')[1];if(f)fit(f,320,d=>{CHN[id].photo=d;updateDoc(doc(fs,'channels',id),{photo:d}).catch(()=>toast('Не удалось сохранить аватар'));const a=$('.av.big,.pcover');a.style.backgroundImage=`url(${d})`;a.textContent=''})};
  const sp=$('#sp');if(sp)sp.onchange=()=>{const f=sp.files[0];if(f)fit(f,640,async d=>{if(S.stories.length>=24){toast('Максимум 24 публикации');return}await addDoc(collection(fs,'users',U.uid,'stories'),{img:d,ts:Date.now()});toast('Добавлено')})};
  const ph=$('#ph');if(ph)ph.onchange=()=>{const f=ph.files[0];if(!f)return;const r=new FileReader();
@@ -512,6 +534,7 @@ function render(){
 
 async function act(a,g){
  anim={tab:'fade',open:'push',och:'push',mkch:'push',user:'push',sub:'push',back:'back',claim:'fade',login:'fade',signup:'fade',logout:'fade',saveprof:'back',delstory:'back'}[a]||'';
+ if(['tab','sub','open','user','back','och'].includes(a))V.pp=0;
  if(a==='tab'){V.tab=g;V.sub=null}
  else if(a==='open'){await getPeer(g);watchPeer(g);listen(g);V.sub='chat:'+g}
  else if(a==='sub'){if(g.startsWith('chsubs:'))await loadSubs(g.slice(7));V.sub=g}
@@ -530,7 +553,7 @@ async function act(a,g){
  else if(a==='rmph'){S.me.photo='';cacheMe();await updateDoc(doc(fs,'users',U.uid),{photo:''})}
  else if(a==='buy'){await setStars(S.stars+ +g,{k:'in',n:+g,t:'Пополнение',w:'Демо-пополнение',ts:Date.now()});toast('Баланс пополнен: +'+g+' ★')}
  else if(a==='logout'){await signOut(auth);return}
- else if(a==='pfull'){const h=$('.phead');h&&h.classList.toggle('full');return}
+ else if(a==='pfull'){const h=$('.phead');if(h&&h._to)h._to(h._P()>.5?0:1);return}
  else if(a==='rtinfo'){toast('Рейтинг растёт за подарки, публикации и заполненный профиль');return}
  else if(a==='copy'){try{await navigator.clipboard.writeText(g)}catch(e){}toast('Скопировано');return}
  else if(a==='optab'){V.optab=g}
