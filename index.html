@@ -186,6 +186,25 @@ button,input,select,textarea{font-family:inherit}
 .gm .tm{float:none;margin:2px 0 0}
 .hdp{display:flex;align-items:center;gap:10px;flex:1;min-width:0;text-align:left}
 .ht{font-size:17px;font-weight:500}
+.gsv{align-self:center;background:var(--soft);padding:6px 14px;border-radius:16px;font-size:13px;margin:10px 0 2px;text-align:center}
+.gcard{align-self:center;background:var(--card);border-radius:20px;padding:16px 22px 14px;text-align:center;width:min(80%,270px);display:flex;flex-direction:column;align-items:center;gap:6px;animation:pop .2s}
+.gcard .ga{width:112px;height:112px}
+.gfrom{display:flex;align-items:center;gap:6px;font-weight:500}
+.gcm{overflow-wrap:anywhere}
+.gbtn{margin-top:6px;background:color-mix(in srgb,var(--accent) 22%,var(--card));color:var(--fg);border-radius:18px;padding:9px 24px;font-weight:500}
+.av.xs{width:20px;height:20px;font-size:10px;display:inline-grid}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;z-index:20;animation:tin .2s}
+.sh{background:var(--bg);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:20px 14px calc(16px + env(safe-area-inset-bottom,0px));animation:fade .25s}
+.sh .ga{width:120px;height:120px;margin:0 auto}
+.sh h3{margin:8px 0 4px;font-size:20px;font-weight:500;text-align:center}
+.sh p{margin:0 0 14px;text-align:center}
+.sr{display:flex;align-items:center;border-bottom:1px solid var(--line)}
+.sr:last-child{border-bottom:0}
+.sl{width:36%;padding:14px;font-weight:500;border-right:1px solid var(--line)}
+.sv{padding:14px;flex:1;display:flex;align-items:center;gap:8px;font-weight:500}
+:root[data-bold] body{font-weight:500}
+:root[data-bold] .it b,:root[data-bold] .li b,:root[data-bold] .ctr h2,:root[data-bold] .hd h1,:root[data-bold] .ht,:root[data-bold] .tabs button,:root[data-bold] .btn{font-weight:700}
+:root[data-bold] .it small,:root[data-bold] .li span.s,:root[data-bold] .mut{font-weight:500}
 </style>
 </head>
 <body>
@@ -193,9 +212,9 @@ button,input,select,textarea{font-family:inherit}
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,createUserWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import{getFirestore,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,getDocs,collection,query,where,orderBy,onSnapshot,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import{getFirestore,initializeFirestore,persistentLocalCache,persistentMultipleTabManager,getDocFromCache,limitToLast,doc,getDoc,setDoc,addDoc,updateDoc,deleteDoc,getDocs,collection,query,where,orderBy,onSnapshot,runTransaction}from"https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyBYW_XzLZtaHt964_RgRdsd-HN5uUARFYE",authDomain:"numa-chat-51327.firebaseapp.com",projectId:"numa-chat-51327",storageBucket:"numa-chat-51327.firebasestorage.app",messagingSenderId:"166376747941",appId:"1:166376747941:web:b256e6a7f32e7e53f3ee4c"});
-const auth=getAuth(app),fs=getFirestore(app);
+const auth=getAuth(app);let fs;try{fs=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){fs=getFirestore(app)}
 const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -207,7 +226,7 @@ let S={me:null,accent:COLORS[0],theme:'dark',size:16,stars:100,priv:{number:true
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 if(S.accent==='#2f6df6')S.accent=COLORS[0];
 if(S.theme==='auto')S.theme='dark';
-const save=()=>{try{localStorage.setItem(K,JSON.stringify({accent:S.accent,theme:S.theme,size:S.size,priv:S.priv}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify({accent:S.accent,theme:S.theme,size:S.size,priv:S.priv,bold:S.bold}))}catch(e){}};
 
 /* Firebase: пользователи, номера, юзернеймы, чаты */
 let U=null,READY=false,L=[],unM=null,MSG=[];
@@ -223,7 +242,10 @@ const GA={
 const gart=n=>`<svg class="ga" viewBox="0 0 64 64">${GA[n]||GA['Сердце']}</svg>`;
 const hm=t=>t?new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
 const cid=p=>[U.uid,p].sort().join('_');
-async function getPeer(uid){if(PEERS[uid])return PEERS[uid];const d=await getDoc(doc(fs,'users',uid));if(d.exists())PEERS[uid]=Object.assign({uid},d.data());return PEERS[uid]}
+async function getPeer(uid){if(PEERS[uid])return PEERS[uid];const ref=doc(fs,'users',uid);let d;
+ try{d=await getDocFromCache(ref)}catch(e){d=await getDoc(ref)}
+ if(d.exists())PEERS[uid]=Object.assign({uid},d.data());
+ getDoc(ref).then(x=>{if(x.exists())PEERS[uid]=Object.assign({uid},x.data())}).catch(()=>{});return PEERS[uid]}
 const db={
  async free(n){return !(await getDoc(doc(fs,'numbers',n))).exists()},
  async claim(n,name){try{await runTransaction(fs,async tx=>{const r=doc(fs,'numbers',n);if((await tx.get(r)).exists())throw 'taken';tx.set(r,{uid:U.uid});tx.set(doc(fs,'users',U.uid),{number:n,name,stars:100,created:Date.now()})});return true}catch(e){return false}},
@@ -232,16 +254,22 @@ const db={
   else{const x=await getDoc(doc(fs,'usernames',t));if(x.exists())uid=x.data().uid}
   return uid?getPeer(uid):null}
 };
-async function setStars(n){S.stars=n;await updateDoc(doc(fs,'users',U.uid),{stars:n})}
+async function setStars(n){S.stars=n;S.me.stars=n;cacheMe();await updateDoc(doc(fs,'users',U.uid),{stars:n})}
 async function sendMsg(to,t,x){const id=cid(to),ts=Date.now();
  await setDoc(doc(fs,'chats',id),{members:[U.uid,to].sort(),last:t,ts},{merge:true});
  const m={from:U.uid,t,ts,...(x||{})};
  try{await addDoc(collection(fs,'chats',id,'messages'),m)}catch(e){await wait(600);await addDoc(collection(fs,'chats',id,'messages'),m)}}
-function listen(g){unM&&unM();MSG=[];unM=onSnapshot(query(collection(fs,'chats',cid(g),'messages'),orderBy('ts')),s=>{MSG=s.docs.map(x=>x.data());const m=$('#ms');if(m&&V.sub==='chat:'+g){m.innerHTML=msgsHtml();m.scrollTop=m.scrollHeight}})}
+function listen(g){unM&&unM();MSG=[];unM=onSnapshot(query(collection(fs,'chats',cid(g),'messages'),orderBy('ts'),limitToLast(80)),s=>{MSG=s.docs.map(x=>x.data());const m=$('#ms');if(m&&V.sub==='chat:'+g){m.innerHTML=msgsHtml();m.scrollTop=m.scrollHeight}})}
 const stop=()=>{L.forEach(f=>f());L=[];unM&&unM();unM=null;MSG=[];S.cl=[];S.stories=[];S.gifts=[]};
+const cacheMe=()=>{try{localStorage.setItem('numa-me',JSON.stringify({uid:U.uid,me:S.me}))}catch(e){}};
 async function boot(){
- const d=await getDoc(doc(fs,'users',U.uid));if(!d.exists()){S.me=null;return}
- S.me=d.data();S.stars=S.me.stars??100;PEERS[U.uid]=Object.assign({uid:U.uid},S.me);
+ L.forEach(f=>f());L=[];
+ const ref=doc(fs,'users',U.uid);let d;
+ try{d=await getDocFromCache(ref)}catch(e){d=await getDoc(ref)}
+ if(!d.exists()){S.me=null;return}
+ const apply=x=>{S.me=x.data();S.stars=S.me.stars??100;PEERS[U.uid]=Object.assign({uid:U.uid},S.me);cacheMe()};
+ apply(d);
+ getDoc(ref).then(x=>{if(x.exists()){apply(x);if(!V.sub)render()}}).catch(()=>{});
  const rr=()=>{if(!V.sub)render()};
  L.push(onSnapshot(query(collection(fs,'chats'),where('members','array-contains',U.uid)),async s=>{S.cl=s.docs.map(x=>{const c=x.data();return{peer:c.members.find(m=>m!==U.uid)||U.uid,last:c.last,ts:c.ts}});await Promise.all(S.cl.map(c=>getPeer(c.peer)));if(V.tab==='chats')rr()}));
  L.push(onSnapshot(query(collection(fs,'users',U.uid,'stories'),orderBy('ts','desc')),s=>{S.stories=s.docs.map(x=>({id:x.id,...x.data()}));if(V.tab==='profile')rr()}));
@@ -259,7 +287,7 @@ const sw=on=>`<span class="sw ${on?'on':''}"></span>`;
 
 let V={tab:'chats',sub:null},anim='',toastT,tm;
 function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1900)}
-function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.size+'px')}
+function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.size+'px');S.bold?r.setAttribute('data-bold','1'):r.removeAttribute('data-bold')}
 
 function reg(){return `<div class="reg"><div class="logo">Numa</div><h2>Выбери свой номер</h2><p class="mut">Без SMS и кодов. Номер уникален, как юзернейм: кто первый, того и номер.</p>
 <div class="num"><span>+888</span><input id="n" inputmode="numeric" maxlength="8" placeholder="0000" autocomplete="off"></div>
@@ -322,7 +350,15 @@ function story(i){
  const s=S.stories[+i];if(!s)return hd('Публикация',1);
  return hd(new Date(s.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),1)+`<div class="vwr" style="background-image:url(${s.img})"></div><div class="compose"><button class="btn ghost" data-a="delstory" data-g="${i}">Удалить публикацию</button></div>`;
 }
-const msgsHtml=()=>MSG.length?MSG.map(x=>{const me=x.from===U.uid?'me':'';return x.gift?`<div class="b gm ${me}">${gart(x.gift)}<b>Подарок</b><span>${esc(x.gift)}</span><span class="tm">${hm(x.ts)}</span></div>`:`<div class="b ${me}">${esc(x.t)}<span class="tm">${hm(x.ts)}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
+const nm=u=>u===U.uid?S.me.name:(PEERS[u]?PEERS[u].name:'Собеседник');
+const msgsHtml=()=>MSG.length?MSG.map((x,i)=>{const me=x.from===U.uid?'me':'';
+ if(x.gift)return `<div class="gsv">${me?'Вы отправили подарок':esc(nm(x.from))+' отправил(а) вам подарок'} стоимостью ${x.price||'—'} звёзд</div><div class="gcard">${gart(x.gift)}<div class="gfrom">Подарок от ${pav(PEERS[x.from],'xs')}${esc(nm(x.from))}</div>${x.c?`<div class="gcm">${esc(x.c)}</div>`:''}<button class="gbtn" data-a="gview" data-g="${i}">Посмотреть</button></div>`;
+ return `<div class="b ${me}">${esc(x.t)}<span class="tm">${hm(x.ts)}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
+function showGift(i){const x=MSG[i];if(!x)return;const mine=x.from===U.uid,cp=(V.sub||'').split(':')[1],rc=mine?cp:U.uid;
+ const d=new Date(x.ts).toLocaleString('ru-RU',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+ const r=(l,v)=>`<div class="sr"><span class="sl">${l}</span><span class="sv">${v}</span></div>`;
+ document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-a="gclose"><div class="sh" data-a="noop">${gart(x.gift)}<h3>Подарок ${mine?'от Вас':'от '+esc(nm(x.from))}</h3><p class="mut">${mine?esc(nm(rc))+' получил этот подарок в профиль.':'Подарок добавлен в твой профиль.'}</p>
+ <div class="grp">${r('Для',pav(PEERS[rc],'xs')+esc(nm(rc)))}${r('Дата',d)}${r('Стоимость','★ '+(x.price||'—'))}${x.c?`<div class="sr" style="padding:14px">${esc(x.c)}</div>`:''}</div><button class="btn" data-a="gclose">OK</button></div></div>`)}
 function chat(id){
  const me=id===U.uid,p=PEERS[id];
  return `<div class="hd"><button class="ib" data-a="back">${I('back')}</button>${me?`<div class="av sm">${I('bm')}</div><h1 style="font-size:17px">Избранное</h1>`:`<button class="hdp" data-a="user" data-g="${id}">${pav(p,'sm')}<span class="ht">${esc(p?p.name:'')}</span></button>`}<button class="ib" data-a="sub" data-g="gifts:${id}">${I('gift')}</button></div>
@@ -349,13 +385,14 @@ function vstory(i){const x=VP&&VP.stories[+i];if(!x)return hd('Публикац�
 function chatset(){
  return hd('Настройки чатов',1)+`<div class="sc"><div class="lbl">Цвет</div><div class="sws">${COLORS.map(c=>`<button class="dot ${c===S.accent?'on':''}" style="background:${c}" data-a="accent" data-g="${c}"></button>`).join('')}</div>
  <div class="lbl">Тема</div><div class="seg">${[['auto','Авто'],['light','Светлая'],['dark','Тёмная']].map(x=>`<button class="${S.theme===x[0]?'on':''}" data-a="theme" data-g="${x[0]}">${x[1]}</button>`).join('')}</div>
- <div class="lbl">Размер текста</div><input type="range" id="fs" min="13" max="19" value="${S.size}"></div>`;
+ <div class="lbl">Размер текста</div><input type="range" id="fs" min="13" max="19" value="${S.size}"><div class="grp" style="margin-top:18px">${row('Жирный шрифт',sw(S.bold),'bold')}</div></div>`;
 }
 function priv(){
  return hd('Конфиденциальность',1)+`<div class="sc"><div class="grp">${row('Показывать мой номер',sw(S.priv.number),'tg','number')}${row('Показывать, что я онлайн',sw(S.priv.online),'tg','online')}${row('Находить меня по номеру',sw(S.priv.find),'tg','find')}</div><p class="mut">Номер выбирается один раз и принадлежит тебе, пока ты его не освободишь.</p></div>`;
 }
 function gifts(to){
  return hd('Подарок',1)+`<div class="sc"><div class="lbl">Кому</div><input class="inp" id="to" placeholder="Номер или @юзернейм" value="${PEERS[to]?PEERS[to].number:''}">
+ <div class="lbl">Подпись (необязательно)</div><input class="inp" id="gc" maxlength="120" placeholder="Сообщение к подарку">
  <div class="lbl">Подарки · баланс ${S.stars} звёзд</div><div class="gifts">${GIFTS.map((g,i)=>`<button class="gift" data-a="gift" data-g="${i}">${gart(g[0])}<b>${g[0]}</b><small>${g[1]} ★</small></button>`).join('')}</div></div>`;
 }
 function stars(){return hd('Звёзды',1)+`<div class="sc"><div class="bal"><b>${S.stars}</b><span class="mut">звёзд на балансе</span></div><div class="grp">${[50,100,500].map(n=>row('Пополнить на '+n+' ★','','buy',n)).join('')}</div><p class="mut">Оплата пока в режиме демо.</p></div>`}
@@ -383,7 +420,7 @@ function render(){
  const ph=$('#ph');if(ph)ph.onchange=()=>{const f=ph.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const s=Math.min(im.width,im.height);
    c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,256,256);
-   S.me.photo=c.toDataURL('image/jpeg',.8);updateDoc(doc(fs,'users',U.uid),{photo:S.me.photo});PEERS[U.uid].photo=S.me.photo;const a=$('.av.big');a.style.backgroundImage=`url(${S.me.photo})`;a.textContent=''};im.src=r.result};r.readAsDataURL(f)};
+   S.me.photo=c.toDataURL('image/jpeg',.8);cacheMe();updateDoc(doc(fs,'users',U.uid),{photo:S.me.photo}).catch(()=>toast('Фото не сохранилось, проверь сеть'));PEERS[U.uid].photo=S.me.photo;const a=$('.av.big');a.style.backgroundImage=`url(${S.me.photo})`;a.textContent=''};im.src=r.result};r.readAsDataURL(f)};
 }
 
 async function act(a,g){
@@ -398,18 +435,22 @@ async function act(a,g){
  else if(a==='soon'){toast('Скоро будет');return}
  else if(a==='ptab'){V.ptab=g}
  else if(a==='delstory'){const x=S.stories[+g];if(x)await deleteDoc(doc(fs,'users',U.uid,'stories',x.id));V.sub=null}
- else if(a==='rmph'){S.me.photo='';await updateDoc(doc(fs,'users',U.uid),{photo:''})}
+ else if(a==='rmph'){S.me.photo='';cacheMe();await updateDoc(doc(fs,'users',U.uid),{photo:''})}
  else if(a==='buy'){await setStars(S.stars+ +g);toast('Баланс пополнен: +'+g+' ★')}
  else if(a==='logout'){await signOut(auth);return}
+ else if(a==='gview'){showGift(+g);return}
+ else if(a==='gclose'){const o=document.querySelector('.ov');o&&o.remove();return}
+ else if(a==='noop'){return}
+ else if(a==='bold'){S.bold=!S.bold}
  else if(a==='user'){await loadUser(g);V.from=V.sub;V.sub='user:'+g}
  else if(a==='vptab'){VP.pt=g}
  else if(a==='send'){const i=$('#mi'),t=i&&i.value.trim();if(!t)return;i.value='';await sendMsg(g,t);return}
- else if(a==='gift'){const gi=GIFTS[+g],r=await db.find($('#to').value);
+ else if(a==='gift'){const gi=GIFTS[+g],cm=$('#gc').value.trim(),arg=(V.sub||'').split(':')[1],r=await db.find($('#to').value);
   if(!r){toast('Пользователь не найден');return}
   if(S.stars<gi[1]){toast('Не хватает звёзд');return}
   await setStars(S.stars-gi[1]);
-  await addDoc(collection(fs,'users',r.uid,'gifts'),{n:gi[0],id:Math.floor(Math.random()*9000)+1000,from:U.uid,ts:Date.now()});
-  await sendMsg(r.uid,'Подарок: '+gi[0],{gift:gi[0]});toast('Подарок отправлен');render();return}
+  await addDoc(collection(fs,'users',r.uid,'gifts'),{n:gi[0],id:Math.floor(Math.random()*9000)+1000,from:U.uid,ts:Date.now(),c:cm});
+  await sendMsg(r.uid,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm});toast('Подарок отправлен');if(arg&&arg===r.uid){V.sub='chat:'+arg;anim='back'}render();return}
  else if(a==='saveprof'){
   const v=id=>$('#'+id).value.trim(),u=v('e-user').replace(/^@/,'').toLowerCase();
   if(!v('e-name')){toast('Введи имя');return}
@@ -419,7 +460,7 @@ async function act(a,g){
    if(u&&u!==old){const r=doc(fs,'usernames',u);if((await tx.get(r)).exists())throw 'taken';tx.set(r,{uid:U.uid})}
    if(old&&old!==u)tx.delete(doc(fs,'usernames',old));
    tx.update(doc(fs,'users',U.uid),f)})}catch(e){toast(e==='taken'?'Юзернейм занят':'Не удалось сохранить');return}
-  Object.assign(S.me,f);PEERS[U.uid]=Object.assign({uid:U.uid},S.me);V={tab:'profile',sub:null};toast('Сохранено')}
+  Object.assign(S.me,f);PEERS[U.uid]=Object.assign({uid:U.uid},S.me);cacheMe();V={tab:'profile',sub:null};toast('Сохранено')}
  else if(a==='login'||a==='signup'){
   const em=$('#em').value.trim(),pw=$('#pw').value;if(!em||!pw){toast('Введи почту и пароль');return}
   try{a==='login'?await signInWithEmailAndPassword(auth,em,pw):await createUserWithEmailAndPassword(auth,em,pw)}catch(e){toast(ERR[e.code]||'Ошибка входа')}return}
@@ -431,10 +472,12 @@ async function act(a,g){
 }
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sendb');if(b){e.preventDefault();act('send',b.dataset.g)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.classList.contains('sendb'))act(b.dataset.a,b.dataset.g)});
+try{const c=JSON.parse(localStorage.getItem('numa-me')||'null');if(c&&c.uid&&c.me){U={uid:c.uid};S.me=c.me;S.stars=c.me.stars??100;PEERS[c.uid]=Object.assign({uid:c.uid},c.me);READY=true}}catch(e){}
 render();
 let LASTERR='';addEventListener('unhandledrejection',e=>{LASTERR=String((e.reason&&(e.reason.code||e.reason.message))||e.reason)});addEventListener('error',e=>{LASTERR=e.message});
 setTimeout(()=>{if(!READY)$('#app').innerHTML=`<div class='reg'><div class='logo'>Numa</div><h2>Нет связи с Firebase</h2><p class='mut'>Открой приложение по адресу https:// (например, GitHub Pages), а не как файл на телефоне.</p><p class='mut' style='font-size:.85em'>${esc(location.protocol)} ${esc(LASTERR)}</p></div>`},8000);
-onAuthStateChanged(auth,async u=>{U=u;stop();S.me=null;if(u){try{await boot()}catch(e){toast('Нет связи с базой')}}READY=true;V={tab:'chats',sub:null};render()});
+onAuthStateChanged(auth,async u=>{if(!u){stop();U=null;S.me=null;try{localStorage.removeItem('numa-me')}catch(e){}READY=true;V={tab:'chats',sub:null};render();return}
+ U=u;try{await boot()}catch(e){toast('Нет связи с базой')}READY=true;render()});
 </script>
 </body>
 </html>
