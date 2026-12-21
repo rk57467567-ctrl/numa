@@ -205,7 +205,7 @@ button,input,select,textarea{font-family:inherit}
 :root[data-bold] body{font-weight:500}
 :root[data-bold] .it b,:root[data-bold] .li b,:root[data-bold] .ctr h2,:root[data-bold] .hd h1,:root[data-bold] .ht,:root[data-bold] .tabs button,:root[data-bold] .btn{font-weight:700}
 :root[data-bold] .it small,:root[data-bold] .li span.s,:root[data-bold] .mut{font-weight:500}
-#app{zoom:var(--z,.88);height:calc(100% / var(--z,.88));max-width:calc(560px / var(--z,.88))}
+#app{zoom:var(--z,.88);height:var(--ah,100%);max-width:calc(560px / var(--z,.88))}
 .sh,.toast{zoom:var(--z,.88)}
 .li b svg{display:inline-block;width:15px;height:15px;vertical-align:-2px;margin-right:5px;color:var(--mut)}
 </style>
@@ -305,7 +305,7 @@ const sw=on=>`<span class="sw ${on?'on':''}"></span>`;
 
 let V={tab:'chats',sub:null},anim='',toastT,tm;
 function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1900)}
-function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.size+'px');S.bold?r.setAttribute('data-bold','1'):r.removeAttribute('data-bold');r.style.setProperty('--z',S.zoom||.88)}
+function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.size+'px');S.bold?r.setAttribute('data-bold','1'):r.removeAttribute('data-bold');r.style.setProperty('--z',S.zoom||.88);r.style.setProperty('--ah',(innerHeight/(S.zoom||.88))+'px')}
 
 function reg(){return `<div class="reg"><div class="logo">Numa</div><h2>Выбери свой номер</h2><p class="mut">Без SMS и кодов. Номер уникален, как юзернейм: кто первый, того и номер.</p>
 <div class="num"><span>+888</span><input id="n" inputmode="numeric" maxlength="8" placeholder="0000" autocomplete="off"></div>
@@ -366,7 +366,7 @@ function settings(){
  <div class="grp">${item('profile','Аккаунт','Номер, юзернейм, «О себе»','sub','edit')}${item('chats','Настройки чатов','Цвет, ночной режим, размер текста','sub','chatset')}${item('key','Конфиденциальность','Номер, онлайн, поиск','sub','priv')}${item('bell','Уведомления','Звуки, звонки, счётчик сообщений','soon')}${item('pie','Данные и память','Загрузка медиафайлов','soon')}${item('folder','Папки с чатами','Сортировка чатов по папкам','soon')}${item('dev','Устройства','Активные сеансы','soon')}${item('bat','Энергосбережение','Экономия при низком заряде','soon')}${item('globe','Язык','Русский','soon')}</div>
  <div class="grp">${item('star','Numa Premium','','soon')}${item('star','Звёзды Numa',S.stars+' ★','sub','stars')}${item('chats','TON и NFT-номера','Кошелёк, продажа номера','sub','ton')}${item('shop','Numa для бизнеса','','soon')}${item('gift','Отправить подарок','','sub','gifts')}</div>
  <div class="grp"><div class="gt">Помощь</div>${item('chats','Задать вопрос','','soon')}${item('help','Вопросы о Numa','','soon')}${item('out','Выйти','','logout')}</div>
- <p class="mut" style="font-size:.85em">Numa 0.7</p></div>`;
+ <p class="mut" style="font-size:.85em">Numa 0.7.1</p></div>`;
 }
 function story(i){
  const s=S.stories[+i];if(!s)return hd('Публикация',1);
@@ -514,6 +514,7 @@ async function act(a,g){
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sendb');if(b){e.preventDefault();act(b.dataset.a,b.dataset.g)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.classList.contains('sendb'))act(b.dataset.a,b.dataset.g)});
 try{const c=JSON.parse(localStorage.getItem('numa-me')||'null');if(c&&c.uid&&c.me){U={uid:c.uid};S.me=c.me;S.stars=c.me.stars??100;PEERS[c.uid]=Object.assign({uid:c.uid},c.me);READY=true}}catch(e){}
+addEventListener('resize',()=>document.documentElement.style.setProperty('--ah',(innerHeight/(S.zoom||.88))+'px'));
 render();
 let LASTERR='';addEventListener('unhandledrejection',e=>{LASTERR=String((e.reason&&(e.reason.code||e.reason.message))||e.reason)});addEventListener('error',e=>{LASTERR=e.message});
 setTimeout(()=>{if(!READY)$('#app').innerHTML=`<div class='reg'><div class='logo'>Numa</div><h2>Нет связи с Firebase</h2><p class='mut'>Открой приложение по адресу https:// (например, GitHub Pages), а не как файл на телефоне.</p><p class='mut' style='font-size:.85em'>${esc(location.protocol)} ${esc(LASTERR)}</p></div>`},8000);
