@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>Numa</title>
 <meta name="claude:search" content="Прототип минималистичного мессенджера в стиле Telegram. Номер выбирается как юзернейм без кодов, есть поиск людей, профиль с фото, описанием и адресом, подарки, звёзды и TON. Два цвета: нейтральная основа и акцент, который можно сменить.">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#151e27">
 <style>
@@ -400,6 +401,11 @@ img.ga{object-fit:contain}.sh>img.ga{display:block;width:130px;height:130px;marg
 
 span.ga.lot{display:block;aspect-ratio:1}.lot>img,.lot>svg{display:block;width:100%!important;height:100%!important}
 .sh>span.ga{width:130px;margin:0 auto}.gifts span.ga{width:44px}.gcard span.ga{width:120px;margin:0 auto}.gi span.ga{display:inline-block;width:18px;vertical-align:middle}
+
+.lot{position:relative}.lot>img{animation:hop 1.4s ease-in-out infinite}
+.lh{position:absolute;inset:0;opacity:0}.lh.ok{opacity:1}.lh>svg{width:100%!important;height:100%!important}
+@keyframes hop{0%,55%,100%{transform:none}15%{transform:scale(1.08,.9) translateY(4%)}32%{transform:translateY(-12%)}46%{transform:scale(1.04,.96)}}
+.sh .btn+.btn{margin-top:10px}.sh .btn[data-a="upintro"]~.btn{display:none}
 </style>
 </head>
 <body>
@@ -450,7 +456,9 @@ const SEE=new IntersectionObserver(l=>l.forEach(x=>{const a=ANI.get(x.target);if
 let tick=0;new MutationObserver(()=>{if(tick)return;tick=requestAnimationFrame(()=>{tick=0;ANI.forEach((a,e)=>{if(!e.isConnected){a.destroy();SEE.unobserve(e);ANI.delete(e)}});play()})}).observe(document.body,{childList:true,subtree:true});
 async function play(){const els=document.querySelectorAll('.lot:not([data-on])');if(!els.length)return;els.forEach(e=>e.dataset.on=1);
  try{LOT=LOT||Promise.all([new Promise((ok,no)=>{const c=document.createElement('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js';c.onload=ok;c.onerror=no;document.head.append(c)}),new Response(new Blob([Uint8Array.from(atob(TGS),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).json()]);
- const d=(await LOT)[1];els.forEach(e=>{if(!e.isConnected)return;e.innerHTML='';ANI.set(e,lottie.loadAnimation({container:e,renderer:'svg',loop:true,autoplay:true,animationData:structuredClone(d)}));SEE.observe(e)})}catch(e){LOT=null}}
+ const d=(await LOT)[1];els.forEach(e=>{if(!e.isConnected)return;const h=document.createElement('span');h.className='lh';e.append(h);
+ try{const a=lottie.loadAnimation({container:h,renderer:'svg',loop:true,autoplay:true,animationData:JSON.parse(JSON.stringify(d))});
+ setTimeout(()=>{let w=0;try{w=h.querySelector('svg>g').getBBox().width}catch(q){}if(w>50&&e.isConnected){e.querySelector('img')?.remove();h.classList.add('ok');ANI.set(e,a);SEE.observe(e)}else{a.destroy();h.remove()}},400)}catch(q){h.remove()}})}catch(e){LOT=null}}
 const trow=(l,a,i,id)=>`<div class="sr"><span class="sl">${l}</span><span class="sv" id="${id}">${a[i][0]} <em class="pc">${a[i][1]}%</em></span></div>`;
 const nhead=(x,live)=>`<div class="nhd" id="nhd" style="background:${bgc(x)}">${pat(x)}${nart(x,live)}<h3>Plush Pepe <small>#${x.no||'?'}</small></h3><p>${NM[x.m][0]}</p></div>`;
 function nsheet(o){const x=o.nft,own=o.mode==='recv';return `${nhead(x,1)}${own?`<div class="nbtns">${['Передать','Носить','Продать'].map(t=>`<button data-a="soon">${t}</button>`).join('')}</div>`:''}<div class="grp"><div class="sr"><span class="sl">Владелец</span><span class="sv">${esc(own?S.me.name:o.owner||'')}</span></div>${trow('Модель',NM,x.m,'')}${trow('Узор',NP,x.p,'')}${trow('Фон',NB,x.b,'')}</div>${own?`<p class="gf">${o.hid?'Подарок скрыт.':'Подарок виден в Вашем профиле.'} <button class="lk" data-a="gtoggle" data-g="${o.id}">${o.hid?'Показать':'Скрыть'} ›</button></p>`:''}<button class="btn" data-a="gclose">OK</button>`}
@@ -792,7 +800,7 @@ function render(){
 
 async function act(a,g){
  if(a!=='chmenu')V.menu=false;
- if(!['noop','gtoggle','gopen','gclose','gsell','gback','gsellok'].includes(a))document.querySelectorAll('.ov').forEach(o=>o.remove());
+ if(!['upintro','upgo','soon','noop','gtoggle','gopen','gclose','gsell','gback','gsellok'].includes(a))document.querySelectorAll('.ov').forEach(o=>o.remove());
  anim={tab:'fade',ptab:'tab',vptab:'tab',srch:'fade',sclose:'fade',open:'push',och:'push',mkch:'push',user:'push',sub:'push',back:'back',claim:'fade',login:'fade',signup:'fade',logout:'fade',saveprof:'back',delstory:'back'}[a]||'';
  if(['tab','sub','open','user','back','och'].includes(a))V.pp=0;
  if(a==='fold'||a==='tab')V.ls=null;
