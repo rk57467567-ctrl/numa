@@ -46,8 +46,8 @@ svg{display:block}
 :root[data-bold] .it small,:root[data-bold] .li span.s,:root[data-bold] .mut{font-weight:500}
 
 /* ===== Каркас приложения ===== */
-#app{position:relative;display:flex;flex-direction:column;margin:0 auto;zoom:var(--z,.88);height:var(--ah,100%);max-width:calc(560px / var(--z,.88))}
-.sh,.toast{zoom:var(--z,.88)}
+#app{position:relative;display:flex;flex-direction:column;margin:0 auto;zoom:var(--z,1);height:var(--ah,100%);max-width:calc(560px / var(--z,1))}
+.sh,.toast{zoom:var(--z,1)}
 
 @keyframes push{from{opacity:0;transform:translateX(44px)}}
 @keyframes back{from{opacity:0;transform:translateX(-44px)}}
@@ -293,7 +293,7 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .sh h3{margin:10px 0 4px;font-size:24px;font-weight:700;text-align:center}
 .sh p.sb{margin:0 0 18px;font-size:15px;font-weight:500;text-align:center}
 .sh .grp{background:none;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:14px}
-.sh .btn{min-height:52px;border-radius:26px;font-size:17px}
+.sh .btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:26px;font-size:17px}
 .sh p.gf{margin:0 0 14px;font-size:14.5px;text-align:center;color:var(--mut)}
 .lk{color:var(--accent);font-weight:500}
 .gs{color:#f5b42a}
@@ -348,6 +348,45 @@ input[type=range]{width:100%;accent-color:var(--accent)}
 .mi:active{background:var(--soft)}
 .mi.red{color:var(--red)}
 .mi .ic{width:22px;height:22px}
+
+/* ===== Полноэкранная аватарка: шапка, ник и кнопки поверх фото ===== */
+.top.ov{position:absolute;left:0;right:0;top:0;z-index:7;padding-bottom:0;transition:background .2s;pointer-events:none}
+.top.ov .rb{pointer-events:auto}
+.top.ov.sol{pointer-events:auto}
+.top.ov .rb{background:rgba(40,54,67,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.top.ov.sol{background:var(--glass);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding-bottom:8px;box-shadow:0 .5px 0 var(--line)}
+.phead{padding-top:calc(54px*(1 - var(--p)))}
+.pinfo{margin-top:calc(-150px*var(--p));padding:0 calc(16px*var(--p))}
+.pbtns{position:relative;z-index:2;margin:calc(14px*(1 - var(--p,0)) + 12px*var(--p,0)) 0 calc(14px + 9px*var(--p,0))}
+.pb{background:color-mix(in srgb,rgba(0,0,0,.42) calc(var(--p,0)*100%),var(--card2));color:color-mix(in srgb,#fff calc(var(--p,0)*100%),var(--accent));-webkit-backdrop-filter:blur(calc(14px*var(--p,0)));backdrop-filter:blur(calc(14px*var(--p,0)))}
+.ptw{top:58px}
+.rt{padding:4px;margin:-4px;cursor:pointer}
+
+/* ===== Шторка рейтинга ===== */
+@keyframes bpop{from{scale:.3;opacity:0}}
+@keyframes bslide{from{left:100px}}
+@keyframes grow{from{width:0%}}
+.sh.rs{max-height:92vh;overflow-y:auto;text-align:left}
+.rbw{position:relative;height:82px;margin:4px 0 2px}
+.rbub{position:absolute;bottom:12px;left:clamp(100px,calc(var(--w)*100%),calc(100% - 100px));translate:-50% 0;display:flex;align-items:center;gap:8px;padding:10px 22px;border-radius:30px;background:var(--accent);color:#fff;animation:bpop .5s cubic-bezier(.2,1.4,.4,1) .15s backwards,bslide .9s cubic-bezier(.2,.9,.25,1) .1s backwards}
+.rbub::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-9px;border:9px solid transparent;border-top-color:var(--accent);border-bottom:0}
+.rbub .ic{width:30px;height:30px;fill:currentColor;stroke:none}
+.rbub b{font-size:34px;font-weight:600;line-height:1}
+.rbub span{font-size:19px;opacity:.75}
+.rbar{display:flex;align-items:center;height:56px;border-radius:14px;background:var(--card2);overflow:hidden}
+.rfill{flex:none;height:100%;width:max(calc(var(--w)*100%),34%);display:flex;align-items:center;padding:0 18px;border-radius:14px;background:var(--accent);color:#fff;font-weight:600;white-space:nowrap;animation:grow .9s cubic-bezier(.2,.9,.25,1) .1s backwards}
+.rbw+.rbar .rfill{width:max(calc(var(--w)*100%),34%)}
+.rnx{margin-left:auto;padding-right:18px;font-weight:600}
+.rsub{margin:12px 0 22px;text-align:center;font-size:14px;color:var(--mut)}
+.sh.rs h3{margin-top:0}
+.rli{display:flex;gap:16px;margin:0 4px 20px;animation:fade .45s cubic-bezier(.2,.9,.25,1) backwards;animation-delay:calc(.3s + var(--i)*90ms)}
+.rico{flex:none;width:30px;color:var(--fg)}
+.rico .ic{width:28px;height:28px}
+.rli b{display:block;font-size:19px;font-weight:600}
+.rli p{margin:4px 0 0;font-size:15.5px;line-height:1.35;color:var(--mut)}
+.rli small{display:block;margin-top:4px;font-size:13.5px;color:var(--accent)}
+.pl{font-style:normal;font-size:12px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--accent);color:#fff;text-transform:uppercase;margin-right:2px}
+.pl.mn{background:var(--card2);color:var(--mut)}
 </style>
 </head>
 <body>
@@ -399,7 +438,7 @@ const db={
   else{const x=await getDoc(doc(fs,'usernames',t));if(x.exists()){const v=x.data();if(v.ch){const c=await getDoc(doc(fs,'channels',v.ch));if(!c.exists())return null;const cd=c.data();return {channel:true,...(CHN[c.id]=Object.assign(CHN[c.id]||{},cd,{id:c.id,lts:tms(cd.lts)}))}}uid=v.uid}}
   return uid?getPeer(uid):null}
 };
-async function setStars(n,op){S.stars=n;S.me.stars=n;if(op)S.me.ops=[...(S.me.ops||[]),op].slice(-60);cacheMe();await updateDoc(doc(fs,'users',U.uid),op?{stars:n,ops:S.me.ops}:{stars:n})}
+async function setStars(n,op,ex){S.stars=n;S.me.stars=n;if(op)S.me.ops=[...(S.me.ops||[]),op].slice(-60);if(ex)Object.assign(S.me,ex);cacheMe();await updateDoc(doc(fs,'users',U.uid),{stars:n,...(op?{ops:S.me.ops}:{}),...(ex||{})})}
 async function sendMsg(to,t,x){const id=cid(to),ts=serverTimestamp(),mc=collection(fs,'chats',id,'messages');
  const a=setDoc(doc(fs,'chats',id),{members:[U.uid,to].sort(),last:t,ts},{merge:true});
  if(to!==U.uid)a.then(()=>updateDoc(doc(fs,'chats',id),{['u_'+to]:increment(1)})).catch(()=>{});
@@ -439,7 +478,7 @@ async function boot(){
 }
 
 const P={chats:'<path d="M12 4.5c-4.4 0-8 2.9-8 6.5 0 2 1.1 3.8 2.8 5L6 20l3.7-1.9c.7.2 1.5.3 2.3.3 4.4 0 8-2.9 8-6.5S16.4 4.5 12 4.5z"/>',contacts:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',profile:'<circle cx="12" cy="8" r="4"/><path d="M4.5 20c0-4 3.5-6 7.5-6s7.5 2 7.5 6"/>',settings:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',back:'<path d="M15 5l-7 7 7 7"/>',send:'<path d="M5 12h14M13 6l6 6-6 6"/>',bm:'<path d="M7 4h10v16l-5-4-5 4z"/>',gift:'<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M4 13h16M12 9c-3 0-4-4-1.5-4S12 9 12 9zm0 0c3 0 4-4 1.5-4S12 9 12 9z"/>'};
-Object.assign(P,{eyeoff:'<path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0112 6c5 0 8.5 4.2 9.5 6-.5 1-1.6 2.5-3.2 3.8M6.5 7.6C4.5 9 3.3 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.5 0 2.8-.4 3.9-.9M9.9 9.9a3 3 0 004.2 4.2"/>',mute:'<path d="M6 17v-6a6 6 0 0112 0v6l1.5 2h-15zM10 21h4M4 4l16 16"/>',flag:'<path d="M5 21V4M5 5h13l-2 4 2 4H5"/>',clip:'<path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>',mega:'<path d="M4 10v4h3l6 4V6L7 10zM16 9a4 4 0 010 6"/>',contacts:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1-2.5 3-3.5 5.5-3.5s4.5 1 5.5 3.5"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>',more:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',edit:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',key:'<circle cx="8" cy="14" r="3.5"/><path d="M10.5 11.5L19 3M16 6l3 3"/>',bell:'<path d="M6 17v-6a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>',pie:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/>',folder:'<path d="M3 7h7l2 2h9v10H3z"/>',dev:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',bat:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3"/>',globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3-3 14 0 17M12 3.5c3 3 3 14 0 17"/>',star:'<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>',shop:'<path d="M4 9l1.5-5h13L20 9v1a2.5 2.5 0 01-5 0 2.5 2.5 0 01-6 0 2.5 2.5 0 01-5 0zM5 12v8h14v-8"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1-1.5 2M12 17v.5"/>',out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'});
+Object.assign(P,{undo:'<path d="M4 9h10a5 5 0 010 10H8M4 9l4-4M4 9l4 4"/>',crown:'<path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/>',ok:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',eyeoff:'<path d="M3 3l18 18M10.6 6.2A9.6 9.6 0 0112 6c5 0 8.5 4.2 9.5 6-.5 1-1.6 2.5-3.2 3.8M6.5 7.6C4.5 9 3.3 10.8 2.5 12c1 1.8 4.5 6 9.5 6 1.5 0 2.8-.4 3.9-.9M9.9 9.9a3 3 0 004.2 4.2"/>',mute:'<path d="M6 17v-6a6 6 0 0112 0v6l1.5 2h-15zM10 21h4M4 4l16 16"/>',flag:'<path d="M5 21V4M5 5h13l-2 4 2 4H5"/>',clip:'<path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/>',mega:'<path d="M4 10v4h3l6 4V6L7 10zM16 9a4 4 0 010 6"/>',contacts:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="10" r="3"/><path d="M6.5 18c1-2.5 3-3.5 5.5-3.5s4.5 1 5.5 3.5"/>',search:'<circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/>',qr:'<rect x="4" y="4" width="6" height="6"/><rect x="14" y="4" width="6" height="6"/><rect x="4" y="14" width="6" height="6"/><path d="M14 14h2v2h-2zM18 18h2v2h-2z"/>',more:'<circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/>',cam:'<path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',edit:'<path d="M5 19l1-4L16 5l3 3L9 18z"/>',key:'<circle cx="8" cy="14" r="3.5"/><path d="M10.5 11.5L19 3M16 6l3 3"/>',bell:'<path d="M6 17v-6a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>',pie:'<circle cx="12" cy="12" r="8"/><path d="M12 4v8h8"/>',folder:'<path d="M3 7h7l2 2h9v10H3z"/>',dev:'<rect x="4" y="5" width="16" height="11" rx="1.5"/><path d="M2 19h20"/>',bat:'<rect x="3" y="8" width="16" height="9" rx="2"/><path d="M21 11v3"/>',globe:'<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c-3 3-3 14 0 17M12 3.5c3 3 3 14 0 17"/>',star:'<path d="M12 4l2.4 5 5.4.7-4 3.8 1 5.4-4.8-2.6-4.8 2.6 1-5.4-4-3.8 5.4-.7z"/>',shop:'<path d="M4 9l1.5-5h13L20 9v1a2.5 2.5 0 01-5 0 2.5 2.5 0 01-6 0 2.5 2.5 0 01-5 0zM5 12v8h14v-8"/>',help:'<circle cx="12" cy="12" r="8.5"/><path d="M9.5 9.5a2.5 2.5 0 114 2c-1 .6-1.5 1-1.5 2M12 17v.5"/>',out:'<path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/>'});
 const I=n=>`<svg class="ic" viewBox="0 0 24 24">${P[n]}</svg>`;
 const fmt=n=>'+888 '+n;
 const av=(c='')=>S.me.photo?`<div class="av ${c}" style="background-image:url(${S.me.photo})"></div>`:`<div class="av ${c}">${esc(S.me.name.charAt(0).toUpperCase())}</div>`;
@@ -449,7 +488,7 @@ const sw=on=>`<span class="sw ${on?'on':''}"></span>`;
 
 let V={tab:'chats',sub:null},anim='',toastT,tm;
 function toast(t){document.querySelectorAll('.toast').forEach(e=>e.remove());const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);clearTimeout(toastT);toastT=setTimeout(()=>d.remove(),1900)}
-function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.size+'px');S.bold?r.setAttribute('data-bold','1'):r.removeAttribute('data-bold');r.style.setProperty('--z',S.zoom||.88);r.style.setProperty('--ah',(innerHeight/(S.zoom||.88))+'px')}
+function theme(){const r=document.documentElement;S.theme==='auto'?r.removeAttribute('data-theme'):r.setAttribute('data-theme',S.theme);r.style.setProperty('--accent',S.accent);r.style.setProperty('--fs',S.size+'px');S.bold?r.setAttribute('data-bold','1'):r.removeAttribute('data-bold');r.style.setProperty('--z',S.zoom||1);r.style.setProperty('--ah',(innerHeight/(S.zoom||1))+'px')}
 
 function reg(){return `<div class="reg"><div class="lgimg lgbig"></div><h2>Выбери свой номер</h2><p class="mut">Без SMS и кодов. Номер уникален, как юзернейм: кто первый, того и номер.</p>
 <div class="num"><span>+888</span><input id="n" inputmode="numeric" maxlength="8" placeholder="0000" autocomplete="off"></div>
@@ -502,7 +541,7 @@ function search(){
 }
 function initPhead(){const ph=$('.phead'),sc=$('.sc');if(!ph||!sc)return;
  let P=0,y0=0,p0=0,act=false,dec=false,last=0,dir=0,raf=0;const R=240;
- const ap=v=>{P=Math.max(0,Math.min(1,v));V.pp=P;ph.style.setProperty('--p',P);ph.style.setProperty('--ar',1/(1+.12*P))};
+ const ap=v=>{P=Math.max(0,Math.min(1,v));V.pp=P;ph.style.setProperty('--p',P);ph.style.setProperty('--ar',1/(1+.2*P));sc.style.setProperty('--p',P)};
  const to=v=>{cancelAnimationFrame(raf);const f=P,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/320),e=1-Math.pow(1-k,3);ap(f+(v-f)*e);if(k<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
  ph._to=to;ph._P=()=>P;ap(V.pp||0);
  sc.addEventListener('touchstart',e=>{cancelAnimationFrame(raf);y0=last=e.touches[0].clientY;p0=P;act=false;dec=false;dir=0},{passive:true});
@@ -515,7 +554,26 @@ function initPhead(){const ph=$('.phead'),sc=$('.sc');if(!ph||!sc)return;
  sc.addEventListener('scroll',()=>{if(sc.scrollTop>40&&P>0)to(0)});
 }
 const shield=n=>`<span class="rt" data-a="rtinfo"><svg viewBox="0 0 24 24"><path d="M12 2.5l8 3v6c0 5.2-3.4 8.6-8 10-4.6-1.4-8-4.8-8-10v-6z" style="fill:var(--fg)"/><text x="12" y="14.5" text-anchor="middle" font-size="9.5" font-weight="700" style="fill:var(--bg)">${n}</text></svg></span>`;
-const rate=(p,g,s)=>1+Math.floor((g*3+s*2+(p.photo?2:0)+(p.bio?1:0)+(p.user?1:0))/4);
+const LV=[0,5000,20000,60000,150000,400000,1000000],SELL_MS=7*864e5;
+const seedRg=m=>(m.ops||[]).filter(o=>o.k==='out'&&/^Подарок «/.test(o.t||'')).reduce((a,o)=>a+(+o.n||0),0);
+const rst=m=>({rg:m.rg!=null?m.rg:seedRg(m),rr:m.rr||0,rs:m.rs||0});
+const rpts=m=>{const r=rst(m);return Math.max(0,Math.round(r.rg-r.rr*10-r.rs*.85))};
+const rlv=pt=>{let i=0;while(i+1<LV.length&&pt>=LV[i+1])i++;return i};
+const kfmt=n=>n>=1e6?n/1e6+'M':n>=1e3?n/1e3+'K':String(n);
+const rate=p=>rlv(rpts(p))+1;
+const gprice=x=>+(x.p||x.price)||((GIFTS.find(g=>g[0]===(x.n||x.gift))||[])[1])||0;
+function rsheet(m,own){
+ const pt=rpts(m),i=rlv(pt),lv=i+1,nx=LV[i+1],r=rst(m),w=nx?Math.min(1,pt/nx):1;
+ const pen=Math.round(r.rr*10+r.rs*.85);
+ return `<div class="rbw" style="--w:${w}"><div class="rbub"><svg class="ic" viewBox="0 0 24 24">${P.crown}</svg><b>${pt}</b><span>/ ${nx?kfmt(nx):'MAX'}</span></div></div>
+ <div class="rbar"><div class="rfill"><span>Уровень ${lv}</span></div><span class="rnx">${nx?'Уровень '+(lv+1):'Максимум'}</span></div>
+ <p class="rsub">${nx?`До уровня ${lv+1} осталось ${nx-pt} баллов`:'Достигнут максимальный уровень'}</p>
+ <h3>Рейтинг</h3><p class="sb">Рейтинг отражает ${own?'Вашу':'его'} активность в Numa. На него влияют:</p>
+ <div class="rli" style="--i:0"><span class="rico">${I('gift')}</span><div><b>Подарки от Numa</b><p><i class="pl">плюс</i> 100% звёзд, потраченных на приобретение подарков от Numa.</p>${own?`<small>Сейчас: +${r.rg} ★</small>`:''}</div></div>
+ <div class="rli" style="--i:1"><span class="rico">${I('undo')}</span><div><b>Возвраты и обмены</b><p><i class="pl mn">минус</i> Возвращённые звёзды, умноженные на 10, и 85% от стоимости подарков после обмена на звёзды.</p>${own?`<small>Сейчас: −${pen}</small>`:''}</div></div>
+ <button class="btn" data-a="gclose">${I('ok')}<span style="margin-left:8px">OK</span></button>`}
+function openRating(m,own){GS=null;document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-a="gclose"><div class="sh rs" data-a="noop">${rsheet(m,own)}</div></div>`)}
+
 const phead=o=>`<div class="phead"><div class="pcover" data-a="pfull"${o.photo?` style="background-image:url(${esc(o.photo)})"`:''}>${o.photo?'':esc(o.init)}</div><div class="pinfo"><h2 class="pname">${esc(o.name)}</h2><div class="pst">${o.sub}</div></div></div>`;
 const infoCard=p=>{const r=[[fmt(p.number),'Телефон'],[p.bio,'О себе'],[p.user?'@'+p.user:'','Имя пользователя'],[p.bday?new Date(p.bday+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'','День рождения'],[p.addr,'Адрес'],[p.site,'Сайт']].filter(x=>x[0]);
  return `<div class="grp pic">${r.map(x=>`<div class="irow"><b>${esc(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div>`};
@@ -528,7 +586,7 @@ const ptabs=(pt,act,list,own)=>{const ic=[...new Set(list.map(g=>g.n))].slice(0,
 function profile(){
  const m=S.me,pt=V.ptab||'gifts',rt=rate(m,S.gifts.length,S.stories.length);
  const body=pt==='gifts'?gbody(S.gifts,'own'):pt==='stories'?`<div class="tiles"><label class="tile add">${I('cam')}<input type="file" id="sp" accept="image/*" hidden></label>${S.stories.map((x,i)=>`<button class="tile" style="background-image:url(${esc(x.img)});--i:${i}" data-a="sub" data-g="story:${i}"></button>`).join('')}</div>${S.stories.length?'':'<p class="mut empty">Добавь первую публикацию</p>'}`:'<p class="mut empty">Архив публикаций пуст</p>';
- return `<div class="top"><button class="rb" data-a="soon">${I('qr')}</button>${ptit(m.name,S.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({photo:m.photo,name:m.name,init:(m.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>в сети</span>'})}
+ return `<div class="top ov"><button class="rb" data-a="soon">${I('qr')}</button>${ptit(m.name,S.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({photo:m.photo,name:m.name,init:(m.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>в сети</span>'})}
  <div class="pbtns"><label class="pb">${I('cam')}<span>Выбрать фото</span><input type="file" id="ph" accept="image/*" hidden></label><button class="pb" data-a="sub" data-g="edit">${I('edit')}<span>Изменить</span></button><button class="pb" data-a="tab" data-g="settings">${I('settings')}<span>Настройки</span></button></div>
  ${infoCard(m)}${ptabs(pt,'ptab',S.gifts,true)}${pt==='gifts'?`<div class="chips"><button class="chip on" data-a="noop">Все подарки</button><button class="chip" data-a="soon">＋ Добавить коллекцию</button></div>`:''}${body}${pt==='gifts'?`<button class="fab" data-a="sub" data-g="gifts">${I('gift')}Отправить подарки</button>`:''}</div>`;
 }
@@ -566,14 +624,18 @@ const msgsHtml=()=>MSG.length?MSG.map((x,i)=>{const me=x.from===U.uid?'me':'';
  return `<div class="b ${me}">${esc(x.t)}<span class="tm">${hm(x.ts)}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
 let GS=null;
 function gsheetInner(o){
- const pr=o.price||((GIFTS.find(g=>g[0]===o.n)||[])[1])||'—',dt=o.ts?new Date(o.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).replace(/\s?г\.?$/,'')+' в '+hm(o.ts):'—';
+ const prn=gprice(o),pr=prn||'—',dt=o.ts?new Date(o.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).replace(/\s?г\.?$/,'')+' в '+hm(o.ts):'—';
+ const left=o.ts?SELL_MS-(Date.now()-o.ts):0,can=o.mode==='recv'&&o.id&&prn&&left>0;
  const r=(l,v)=>`<div class="sr"><span class="sl">${l}</span><span class="sv">${v}</span></div>`;
  const chip=o.from&&o.from!==U.uid?`<button class="chip sm" data-a="sub" data-g="gifts:${o.from}">отправить подарок</button>`:'';
+ const sell=can?`<button class="chip sm" data-a="gsell" data-g="${o.id}">Продать</button>`:'';
  const first=o.mode==='sent'?r('Для',pav(PEERS[o.to],'xs')+'<span>'+esc(nm(o.to))+'</span>'):r('От',pav(PEERS[o.from],'xs')+'<span>'+(o.from===U.uid?'Вы':esc(nm(o.from)))+'</span>'+chip);
  const title=o.mode==='sent'?'Вы отправили подарок':o.mode==='view'?'Подарок':'Подарок Вам';
  const sub=o.mode==='sent'?esc(nm(o.to))+' получил(а) этот подарок в профиль.':o.mode==='view'?esc(o.owner||'')+' получил(а) этот подарок.':(o.id?'Вы можете скрыть этот подарок из профиля.':'Подарок добавлен в твой профиль.');
+ const note=o.mode==='recv'&&o.id&&prn?`<p class="gf">${left>0?`Продать за ${Math.floor(prn*.85)} ★ можно ещё ${Math.ceil(left/864e5)} дн.`:'Срок продажи (7 дней) истёк.'}</p>`:'';
  const foot=o.mode==='recv'&&o.id?`<p class="gf">${o.hid?'Подарок скрыт из Вашего профиля.':'Подарок виден в Вашем профиле.'} <button class="lk" data-a="gtoggle" data-g="${o.id}">${o.hid?'Показать':'Скрыть'} ›</button></p>`:'';
- return `${gart(o.n)}<h3>${title}</h3><p class="sb">${sub}</p><div class="grp">${first}${r('Дата',dt)}${r('Стоимость','<span class="gs">★</span> '+pr)}${o.c?`<div class="sr gc">${esc(o.c)}</div>`:''}</div>${foot}<button class="btn" data-a="gclose">OK</button>`}
+ return `${gart(o.n)}<h3>${title}</h3><p class="sb">${sub}</p><div class="grp">${first}${r('Дата',dt)}${r('Стоимость','<span class="gs">★</span> '+pr+sell)}${o.c?`<div class="sr gc">${esc(o.c)}</div>`:''}</div>${note}${foot}<button class="btn" data-a="gclose">OK</button>`}
+const sellInner=(x,pr)=>{const gain=Math.floor(pr*.85);return `${gart(x.n)}<h3>Продать подарок?</h3><p class="sb">Вы получите ${gain} ★ (85% от стоимости ${pr} ★). Подарок исчезнет из профиля, а рейтинг уменьшится на ${Math.round(pr*.85)}.</p><button class="btn" data-a="gsellok" data-g="${x._id}">Продать за ${gain} ★</button><button class="btn ghost" style="margin-top:10px" data-a="gback">Отмена</button>`};
 function openSheet(o){GS=o;document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-a="gclose"><div class="sh" data-a="noop">${gsheetInner(o)}</div></div>`)}
 function showGift(i){const x=MSG[i];if(!x)return;const mine=x.from===U.uid,cp=(V.sub||'').split(':')[1];
  openSheet({n:x.gift,from:x.from,to:mine?cp:U.uid,ts:x.ts,price:x.price,c:x.c,mode:mine?'sent':'recv'})}
@@ -613,7 +675,7 @@ function userProfile(){
  if(!VP)return hd('Профиль',1);
  const p=VP.p,rt=rate(p,VP.gifts.length,VP.stories.length),pt=VP.pt==='archive'?'gifts':VP.pt;
  const body=pt==='gifts'?gbody(VP.gifts,'v'):(VP.stories.length?`<div class="tiles">${VP.stories.map((x,i)=>`<button class="tile" style="background-image:url(${esc(x.img)});--i:${i}" data-a="sub" data-g="vstory:${i}"></button>`).join('')}</div>`:'<p class="mut empty">Публикаций пока нет</p>');
- return `<div class="top"><button class="rb" data-a="back">${I('back')}</button>${ptit(p.name,VP.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({photo:p.photo,name:p.name,init:(p.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>Рейтинг '+rt+'</span>'})}
+ return `<div class="top ov"><button class="rb" data-a="back">${I('back')}</button>${ptit(p.name,VP.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({photo:p.photo,name:p.name,init:(p.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>Уровень '+rt+'</span>'})}
  <div class="pbtns two"><button class="pb" data-a="open" data-g="${VP.uid}">${I('chats')}<span>Написать</span></button><button class="pb" data-a="sub" data-g="gifts:${VP.uid}">${I('gift')}<span>Подарок</span></button></div>
  ${infoCard(p)}${ptabs(pt,'vptab',VP.gifts,false)}${body}</div>`;
 }
@@ -623,7 +685,7 @@ function vstory(i){const x=VP&&VP.stories[+i];if(!x)return hd('Публикац�
 function chatset(){
  return hd('Настройки чатов',1)+`<div class="sc"><div class="lbl">Цвет</div><div class="sws">${COLORS.map(c=>`<button class="dot ${c===S.accent?'on':''}" style="background:${c}" data-a="accent" data-g="${c}"></button>`).join('')}</div>
  <div class="lbl">Тема</div><div class="seg">${[['auto','Авто'],['light','Светлая'],['dark','Тёмная']].map(x=>`<button class="${S.theme===x[0]?'on':''}" data-a="theme" data-g="${x[0]}">${x[1]}</button>`).join('')}</div>
- <div class="lbl">Размер текста</div><input type="range" id="fs" min="13" max="19" value="${S.size}"><div class="lbl">Масштаб интерфейса</div><input type="range" id="zm" min="80" max="115" value="${Math.round((S.zoom||.88)*100)}"><div class="grp" style="margin-top:18px">${row('Жирный шрифт',sw(S.bold),'bold')}</div></div>`;
+ <div class="lbl">Размер текста</div><input type="range" id="fs" min="13" max="19" value="${S.size}"><div class="lbl">Масштаб интерфейса</div><input type="range" id="zm" min="85" max="125" value="${Math.round((S.zoom||1)*100)}"><div class="grp" style="margin-top:18px">${row('Жирный шрифт',sw(S.bold),'bold')}</div></div>`;
 }
 function priv(){
  return hd('Конфиденциальность',1)+`<div class="sc"><div class="grp">${row('Показывать мой номер',sw(S.priv.number),'tg','number')}${row('Показывать, что я онлайн',sw(S.priv.online),'tg','online')}${row('Находить меня по номеру',sw(S.priv.find),'tg','find')}</div><p class="mut">Номер выбирается один раз и принадлежит тебе, пока ты его не освободишь.</p></div>`;
@@ -665,7 +727,7 @@ function render(){
   tm=setTimeout(async()=>{let u=null;try{u=await db.find(q.value)}catch(e){}if(!$('#q'))return;
    r.innerHTML=u?(u.channel?`<button class="li" data-a="och" data-g="${u.id}">${cav(u)}<div class="tx"><b>${I('mega')}${esc(u.name)}</b><span class="s">Канал · @${esc(u.handle)}</span></div></button>`:`<button class="li" data-a="open" data-g="${u.uid}">${pav(u)}<div class="tx"><b>${esc(u.name)}${u.uid===U.uid?' (это ты)':''}</b><span class="s">${fmt(u.number)}${u.user?' · @'+esc(u.user):''}</span></div></button>`):'Никого не нашли. Проверь номер или юзернейм';r.className=u?'':'mut'},350)};
  initPhead();
- const pt2=$('#ptit'),psc=$('.sc.ctr');if(pt2&&psc){const f=()=>{const k=Math.min(1,Math.max(0,(psc.scrollTop-150)/70));pt2.style.opacity=k;pt2.style.transform=`translateY(${(1-k)*10}px)`};psc.addEventListener('scroll',f,{passive:true});f()}
+ const pt2=$('#ptit'),psc=$('.sc.ctr');if(pt2&&psc){const f=()=>{const k=Math.min(1,Math.max(0,(psc.scrollTop-150)/70));pt2.style.opacity=k;pt2.style.transform=`translateY(${(1-k)*10}px)`;pt2.parentNode.classList.toggle('sol',k>.4)};psc.addEventListener('scroll',f,{passive:true});f()}
  const cq=$('#cq');if(cq){cq.oninput=()=>{V.cq=cq.value;const c=$('#cl');if(c)c.innerHTML=chatItems();gsearch()};cq.focus();cq.setSelectionRange(cq.value.length,cq.value.length);gsearch()}
  const lst=$('.sc.lst');if(lst){if(V.ls==null)$('#cl').scrollIntoView({block:'start'});else lst.scrollTop=V.ls;V.ls=lst.scrollTop;lst.addEventListener('scroll',()=>{V.ls=lst.scrollTop},{passive:true})}
  const cph=$('#cph');if(cph)cph.onchange=()=>{const f=cph.files[0],id=V.sub.split(':')[1];if(f)fit(f,320,d=>{CHN[id].photo=d;updateDoc(doc(fs,'channels',id),{photo:d}).catch(()=>toast('Не удалось сохранить аватар'));const a=$('.av.big,.pcover');a.style.backgroundImage=`url(${d})`;a.textContent=''})};
@@ -678,7 +740,7 @@ function render(){
 
 async function act(a,g){
  if(a!=='chmenu')V.menu=false;
- if(!['noop','gtoggle','gopen','gclose'].includes(a))document.querySelectorAll('.ov').forEach(o=>o.remove());
+ if(!['noop','gtoggle','gopen','gclose','gsell','gback','gsellok'].includes(a))document.querySelectorAll('.ov').forEach(o=>o.remove());
  anim={tab:'fade',ptab:'tab',vptab:'tab',srch:'fade',sclose:'fade',open:'push',och:'push',mkch:'push',user:'push',sub:'push',back:'back',claim:'fade',login:'fade',signup:'fade',logout:'fade',saveprof:'back',delstory:'back'}[a]||'';
  if(['tab','sub','open','user','back','och'].includes(a))V.pp=0;
  if(a==='fold'||a==='tab')V.ls=null;
@@ -705,7 +767,7 @@ async function act(a,g){
  else if(a==='buy'){await setStars(S.stars+ +g,{k:'in',n:+g,t:'Пополнение',w:'Демо-пополнение',ts:Date.now()});toast('Баланс пополнен: +'+g+' ★')}
  else if(a==='logout'){await signOut(auth);return}
  else if(a==='pfull'){const h=$('.phead');if(h&&h._to)h._to(h._P()>.5?0:1);return}
- else if(a==='rtinfo'){toast('Рейтинг растёт за подарки, публикации и заполненный профиль');return}
+ else if(a==='rtinfo'){const m=(V.sub||'').startsWith('user')&&VP?VP.p:S.me;openRating(m,m===S.me);return}
  else if(a==='copy'){try{await navigator.clipboard.writeText(g)}catch(e){}toast('Скопировано');return}
  else if(a==='optab'){V.optab=g}
  else if(a==='chsave'){const id=V.sub.split(':')[1],n=$('#e-cn').value.trim(),ds=$('#e-cd').value.trim();if(!n){toast('Введи название');return}
@@ -725,12 +787,22 @@ async function act(a,g){
  else if(a==='gview'){showGift(+g);return}
  else if(a==='gclose'){const o=document.querySelector('.ov');if(o){o.classList.add('out');setTimeout(()=>o.remove(),210)}return}
  else if(a==='gopen'){const [k,i]=g.split(':'),x=(k==='own'?S.gifts:(VP?VP.gifts:[]))[+i];if(!x)return;
-  openSheet(k==='own'?{n:x.n,from:x.from,ts:x.ts,c:x.c,id:x._id,hid:!!x.hid,mode:'recv'}:{n:x.n,from:x.from,ts:x.ts,c:x.c,mode:'view',owner:VP.p.name});return}
+  openSheet(k==='own'?{n:x.n,from:x.from,ts:x.ts,c:x.c,p:x.p,id:x._id,hid:!!x.hid,mode:'recv'}:{n:x.n,from:x.from,ts:x.ts,c:x.c,mode:'view',owner:VP.p.name});return}
  else if(a==='gtoggle'){const x=S.gifts.find(q=>q._id===g);if(!x)return;x.hid=!x.hid;
   updateDoc(doc(fs,'users',U.uid,'gifts',g),{hid:x.hid}).catch(()=>toast('Не удалось сохранить'));
   if(GS&&GS.id===g){GS.hid=x.hid;const sh=$('.ov .sh');if(sh)sh.innerHTML=gsheetInner(GS)}
   toast(x.hid?'Подарок скрыт из профиля':'Подарок снова виден');
   const sc0=$('#app .sc'),st0=sc0?sc0.scrollTop:0;render();const sc1=$('#app .sc');if(sc1)sc1.scrollTop=st0;return}
+ else if(a==='gsell'){const x=S.gifts.find(q=>q._id===g);if(!x)return;const pr=gprice(x);
+  if(!pr||Date.now()-x.ts>SELL_MS){toast('Срок продажи истёк');return}
+  const sh=$('.ov .sh');if(sh)sh.innerHTML=sellInner(x,pr);return}
+ else if(a==='gback'){const sh=$('.ov .sh');if(sh&&GS)sh.innerHTML=gsheetInner(GS);return}
+ else if(a==='gsellok'){const x=S.gifts.find(q=>q._id===g);if(!x||x._sold)return;const pr=gprice(x);
+  if(!pr||Date.now()-x.ts>SELL_MS){toast('Срок продажи истёк');return}
+  x._sold=1;const gain=Math.floor(pr*.85),rs=rst(S.me).rs+pr;S.gifts=S.gifts.filter(q=>q._id!==g);
+  Promise.all([deleteDoc(doc(fs,'users',U.uid,'gifts',g)),setStars(S.stars+gain,{k:'in',n:gain,t:'Продажа подарка «'+x.n+'»',w:'',ts:Date.now()},{rs})]).catch(()=>toast('Не удалось сохранить продажу'));
+  const o=document.querySelector('.ov');if(o){o.classList.add('out');setTimeout(()=>o.remove(),210)}
+  toast('Подарок продан: +'+gain+' ★')}
  else if(a==='chmenu'){V.menu=!V.menu}
  else if(a==='cmute'){S.unm=S.unm||[];const k=S.unm.indexOf(g);if(k<0){S.unm.push(g);toast('Звук включён')}else{S.unm.splice(k,1);toast('Звук выключен')}}
  else if(a==='noop'){return}
@@ -741,8 +813,8 @@ async function act(a,g){
  else if(a==='gift'){const gi=GIFTS[+g],cm=$('#gc').value.trim(),arg=(V.sub||'').split(':')[1],r=await db.find($('#to').value);
   if(!r||r.channel){toast('Пользователь не найден');return}
   if(S.stars<gi[1]){toast('Не хватает звёзд');return}
-  await setStars(S.stars-gi[1],{k:'out',n:gi[1],t:'Подарок «'+gi[0]+'»',w:r.name,ts:Date.now()});
-  await addDoc(collection(fs,'users',r.uid,'gifts'),{n:gi[0],id:Math.floor(Math.random()*9000)+1000,from:U.uid,ts:Date.now(),c:cm});
+  await setStars(S.stars-gi[1],{k:'out',n:gi[1],t:'Подарок «'+gi[0]+'»',w:r.name,ts:Date.now()},{rg:rst(S.me).rg+gi[1]});
+  await addDoc(collection(fs,'users',r.uid,'gifts'),{n:gi[0],id:Math.floor(Math.random()*9000)+1000,from:U.uid,ts:Date.now(),c:cm,p:gi[1]});
   await sendMsg(r.uid,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm});toast('Подарок отправлен');if(arg&&arg===r.uid){V.sub='chat:'+arg;anim='back'}render();return}
  else if(a==='saveprof'){
   const v=id=>$('#'+id).value.trim(),u=v('e-user').replace(/^@/,'').toLowerCase();
@@ -766,7 +838,7 @@ async function act(a,g){
 document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sendb');if(b){e.preventDefault();act(b.dataset.a,b.dataset.g)}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.classList.contains('sendb'))act(b.dataset.a,b.dataset.g)});
 try{const c=JSON.parse(localStorage.getItem('numa-me')||'null');if(c&&c.uid&&c.me){U={uid:c.uid};S.me=c.me;S.stars=c.me.stars??100;PEERS[c.uid]=Object.assign({uid:c.uid},c.me);READY=true}}catch(e){}
-addEventListener('resize',()=>document.documentElement.style.setProperty('--ah',(innerHeight/(S.zoom||.88))+'px'));
+addEventListener('resize',()=>document.documentElement.style.setProperty('--ah',(innerHeight/(S.zoom||1))+'px'));
 render();
 let LASTERR='';addEventListener('unhandledrejection',e=>{LASTERR=String((e.reason&&(e.reason.code||e.reason.message))||e.reason)});addEventListener('error',e=>{LASTERR=e.message});
 setTimeout(()=>{if(!READY)$('#app').innerHTML=`<div class='reg'><div class='lgimg lgbig'></div><h2>Нет связи с Firebase</h2><p class='mut'>Открой приложение по адресу https:// (например, GitHub Pages), а не как файл на телефоне.</p><p class='mut' style='font-size:.85em'>${esc(location.protocol)} ${esc(LASTERR)}</p></div>`},8000);
