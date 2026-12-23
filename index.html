@@ -415,6 +415,9 @@ span.ga.lot{display:block;aspect-ratio:1}.lot>img,.lot>svg{display:block;width:1
 .chc,.chadd{display:block;width:100%;border:0;border-radius:16px;background:var(--card);color:var(--fg);padding:12px;margin:12px 0;text-align:left}.chadd{color:var(--accent);text-align:center}.chh{display:flex;gap:8px;align-items:center}.chh b{color:var(--accent)}.chh em{font-style:normal;font-size:12px;background:var(--soft);border-radius:10px;padding:2px 8px}.chh button{margin-left:auto;border:0;background:none;color:var(--mut)}.chb{display:flex;gap:10px;align-items:center;width:100%;border:0;background:none;color:inherit;text-align:left;padding:8px 0 0}.chb span{min-width:0}.chb b,.chb small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bal2{text-align:right;font-weight:600;font-size:14px}.shg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;margin-top:12px}.shi{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px 10px;border:0;border-radius:14px;background:var(--card);color:var(--fg)}.shi .ga{width:66px!important}.pr{background:rgba(245,166,35,.16);color:#f5b42a;border-radius:20px;padding:4px 12px;font-weight:700}.shi small{font-size:10px;color:var(--mut)}.rb2{position:absolute;right:-24px;top:9px;width:86px;transform:rotate(45deg);background:#d98e1c;color:#fff;font-size:10px;font-weight:700}.rb2.end{background:#85503f}
 .cfb{position:fixed;inset:0;pointer-events:none;z-index:99;overflow:hidden}.cfb i{position:absolute;top:-14px;width:8px;height:13px;animation:fall 2.2s ease-in forwards}@keyframes fall{to{transform:translate(var(--x),105vh) rotate(720deg)}}
+.bdg{width:1em;height:1em;vertical-align:-.12em;margin-left:4px;flex:none}.tk{width:17px;height:10px;margin-left:4px;fill:none;stroke:currentColor;stroke-width:1.6}
+.phead{flex:none;width:100%}.phead.full .pinfo,.phead.full .pinfo *{text-align:left!important}.phead.full .pinfo{width:100%}.phead.full .pst,.phead.full .pname{justify-content:flex-start!important}
+.bpick{display:flex;flex-wrap:wrap;gap:6px}
 </style>
 </head>
 <body>
@@ -476,11 +479,11 @@ const upIntro=()=>`<div class="nhd" style="background:${bgc({b:4})}">${pat({p:0}
 let UPB=false;
 async function upgrade(){if(UPB||!GS)return;if(S.stars<25){toast('Не хватает звёзд');return}UPB=true;const o=GS;
  const x={m:roll(NM),b:roll(NB),p:roll(NP)},op={k:'out',n:25,t:'Улучшение подарка',w:'',ts:Date.now()};
- try{await runTransaction(fs,async t=>{const c=doc(fs,'counters','pepe'),g=doc(fs,'users',U.uid,'gifts',o.id),u=doc(fs,'users',U.uid);
+ try{await runTransaction(fs,async t=>{const c=doc(fs,'counters','pepesold'),g=doc(fs,'users',U.uid,'gifts',o.id),u=doc(fs,'users',U.uid);
    const cs=await t.get(c),gs=await t.get(g),us=await t.get(u);if(!gs.exists()||gs.data().nft||(us.data().stars??S.stars)<25)throw Error('no');
-   x.no=(cs.exists()?cs.data().n:0)+1;t.set(c,{n:x.no});t.update(g,{nft:x});t.update(u,{stars:(us.data().stars??S.stars)-25,ops:[...(us.data().ops||[]),op].slice(-60)})})}
+   x.no=gs.data().no;const fresh=!x.no;if(fresh){x.no=(cs.exists()?cs.data().n:0)+1;t.set(c,{n:x.no})}t.update(g,{nft:x,...(fresh?{no:x.no}:{})});t.update(u,{stars:(us.data().stars??S.stars)-25,ops:[...(us.data().ops||[]),op].slice(-60)})})}
  catch(e){UPB=false;toast('Не удалось улучшить. Проверьте правила Firestore');return}
- S.stars-=25;S.me.stars=S.stars;S.me.ops=[...(S.me.ops||[]),op].slice(-60);cacheMe();o.nft=x;
+ S.stars-=25;S.me.stars=S.stars;S.me.ops=[...(S.me.ops||[]),op].slice(-60);cacheMe();o.nft=x;o.no=x.no;
  const cur={m:0,b:0,p:0,no:0},t0=Date.now();let skip=false;
  sheetBody(`<div id="stage"></div><div class="grp">${trow('Модель',NM,0,'rm')}${trow('Фон',NB,0,'rb')}${trow('Узор',NP,0,'rp')}</div><button class="btn" id="skip">Пропустить</button>`);
  const k=$('#skip');if(k)k.onclick=()=>skip=true;
@@ -508,8 +511,8 @@ const db={
 };
 async function setStars(n,op,ex){S.stars=n;S.me.stars=n;if(op)S.me.ops=[...(S.me.ops||[]),op].slice(-60);if(ex)Object.assign(S.me,ex);cacheMe();await updateDoc(doc(fs,'users',U.uid),{stars:n,...(op?{ops:S.me.ops}:{}),...(ex||{})})}
 async function sendMsg(to,t,x){const id=cid(to),ts=serverTimestamp(),mc=collection(fs,'chats',id,'messages');
- const a=setDoc(doc(fs,'chats',id),{members:[U.uid,to].sort(),last:t,ts},{merge:true});
- if(to!==U.uid)a.then(()=>updateDoc(doc(fs,'chats',id),{['u_'+to]:increment(1)})).catch(()=>{});
+ const a=setDoc(doc(fs,'chats',id),{members:[U.uid,to].sort(),last:t,ts,...(to!==U.uid?{['u_'+to]:increment(1)}:{})},{merge:true});
+ 
  const m={from:U.uid,t,ts,...(x||{})};
  const b=addDoc(mc,m).catch(async()=>{await wait(700);await addDoc(mc,m)});
  await Promise.all([a,b])}
@@ -539,9 +542,9 @@ async function boot(){
  apply(d);watchChs();
  getDoc(ref).then(x=>{if(x.exists()){apply(x);watchChs();if(!V.sub)render()}}).catch(()=>{});
  const rr=()=>{if(!V.sub)render()};
- L.push(onSnapshot(query(collection(fs,'chats'),where('members','array-contains',U.uid)),async s=>{S.cl=s.docs.map(x=>{const c=x.data({serverTimestamps:'estimate'});return{peer:c.members.find(m=>m!==U.uid)||U.uid,last:c.last,ts:tms(c.ts),un:+c['u_'+U.uid]||0}});S.cl.forEach(c=>{watchPeer(c.peer);if(c.un&&V.sub==='chat:'+c.peer){c.un=0;clr(c.peer)}});await Promise.all(S.cl.map(c=>getPeer(c.peer)));if(V.tab==='chats')rr()}));
+ L.push(onSnapshot(query(collection(fs,'chats'),where('members','array-contains',U.uid)),async s=>{S.cl=s.docs.map(x=>{const c=x.data({serverTimestamps:'estimate'});return{peer:c.members.find(m=>m!==U.uid)||U.uid,last:c.last,ts:tms(c.ts),un:+c['u_'+U.uid]||0,pu:+c['u_'+c.members.find(m=>m!==U.uid)]||0}});S.cl.forEach(c=>{watchPeer(c.peer);if(c.un&&V.sub==='chat:'+c.peer){c.un=0;clr(c.peer)}});{const m=$('#ms');if(m&&(V.sub||'').startsWith('chat:'))m.innerHTML=msgsHtml()}await Promise.all(S.cl.map(c=>getPeer(c.peer)));if(V.tab==='chats')rr()}));
  L.push(onSnapshot(query(collection(fs,'users',U.uid,'stories'),orderBy('ts','desc')),s=>{S.stories=s.docs.map(x=>({id:x.id,...x.data()}));if(V.tab==='profile')rr()}));
- L.push(onSnapshot(query(collection(fs,'users',U.uid,'gifts'),orderBy('ts','desc')),s=>{S.gifts=s.docs.map(x=>({_id:x.id,...x.data()}));if(V.tab==='profile')rr();
+ L.push(onSnapshot(query(collection(fs,'users',U.uid,'gifts'),orderBy('ts','desc')),s=>{S.gifts=s.docs.map(x=>({_id:x.id,...x.data()}));if(!s.metadata.fromCache)fixNo();if(V.tab==='profile')rr();
   const need=[...new Set(S.gifts.map(g=>g.from).filter(u=>u&&!PEERS[u]))];if(need.length)Promise.all(need.map(u=>getPeer(u))).then(()=>{if(V.tab==='profile'&&!V.sub)render()}).catch(()=>{})}));
 }
 
@@ -591,7 +594,7 @@ function chatItems(){
  const fd=V.fold||'all',q=(V.cq||'').trim().toLowerCase(),all=chatArr();
  const a=V.srch?(q?all.filter(c=>(cname(c)+' '+(c.last||'')).toLowerCase().includes(q)):all):all.filter(c=>inFold(c,fd));
  const emp={all:'Чтобы написать человеку или найти канал, нажми на лупу вверху.',personal:'Личных чатов пока нет',channels:'Каналов пока нет',bots:'Ботов пока нет'}[fd];
- return a.map(chatRow).join('')+(!V.srch&&(fd==='all'||!a.length)?`<p class="mut empty">${emp}</p>`:'')}
+ return a.map(c=>chatRow(c).replace('</b>',bdg(PEERS[c.peer]||CHN[c.id])+'</b>')).join('')+(!V.srch&&(fd==='all'||!a.length)?`<p class="mut empty">${emp}</p>`:'')}
 const gres=u=>u.channel?`<button class="li" data-a="och" data-g="${u.id}">${cav(u)}<div class="tx"><b>${I('mega')}${esc(u.name)}</b><span class="s">Канал · @${esc(u.handle)}</span></div></button>`:`<button class="li" data-a="open" data-g="${u.uid}">${pav(u)}<div class="tx"><b>${esc(u.name)}${u.uid===U.uid?' (это ты)':''}</b><span class="s">${fmt(u.number)}${u.user?' · @'+esc(u.user):''}</span></div></button>`;
 let gtm;
 function gsearch(){const q=(V.cq||'').trim(),r=$('#gres');if(!r)return;clearTimeout(gtm);
@@ -642,10 +645,10 @@ function rsheet(m,own){
  <button class="btn" data-a="gclose">${I('ok')}<span style="margin-left:8px">OK</span></button>`}
 function openRating(m,own){GS=null;document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-a="gclose"><div class="sh rs" data-a="noop">${rsheet(m,own)}</div></div>`)}
 
-const phead=o=>`<div class="phead"><div class="pcover" data-a="pfull"${o.photo?` style="background-image:url(${esc(o.photo)})"`:''}>${o.photo?'':esc(o.init)}</div><div class="pinfo"><h2 class="pname">${esc(o.name)}</h2><div class="pst">${o.sub}</div></div></div>`;
+const phead=o=>`<div class="phead"><div class="pcover" data-a="pfull"${o.photo?` style="background-image:url(${esc(o.photo)})"`:''}>${o.photo?'':esc(o.init)}</div><div class="pinfo"><h2 class="pname">${esc(o.name)}${bdg(o)}</h2><div class="pst">${o.sub}</div></div></div>`;
 const infoCard=p=>{const r=[[fmt(p.number),'Телефон'],[p.bio,'О себе'],[p.user?'@'+p.user:'','Имя пользователя'],[p.bday?new Date(p.bday+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'','День рождения'],[p.addr,'Адрес'],[p.site,'Сайт']].filter(x=>x[0]);
  return `<div class="grp pic">${r.map(x=>`<div class="irow"><b>${esc(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div>`};
-const gtile=(g,i,k)=>`<button class="gtile ${g.hid?'hid':''}" style="--i:${i}" data-a="gopen" data-g="${k}:${i}">${g.from?pav(PEERS[g.from],'xs fr'):''}${g.nft?`<span class="nbg" style="background:${bgc(g.nft)}">${pat(g.nft)}</span>${nart(g.nft)}<span class="rib">#${g.nft.no}</span>`:gart(g.n)}${g.hid?`<span class="eye">${I('eyeoff')}</span>`:''}</button>`;
+const gtile=(g,i,k)=>`<button class="gtile ${g.hid?'hid':''}" style="--i:${i}" data-a="gopen" data-g="${k}:${i}">${g.from?pav(PEERS[g.from],'xs fr'):''}${g.nft?`<span class="nbg" style="background:${bgc(g.nft)}">${pat(g.nft)}</span>${nart(g.nft)}<span class="rib">#${g.no||g.nft.no}</span>`:gart(g.n)+(g.n==='Пепе'&&g.no?`<span class="rib">#${g.no}</span>`:'')}${g.hid?`<span class="eye">${I('eyeoff')}</span>`:''}</button>`;
 const gbody=(a,k)=>a.length?`<div class="gg">${a.map((g,i)=>gtile(g,i,k)).join('')}</div>`:'<p class="mut empty">Подарков пока нет</p>';
 const ptit=(name,list)=>`<div class="ptit" id="ptit"><b>${esc(name)}</b><small>${pl(list.length,['подарок','подарка','подарков'])}</small></div>`;
 const ptabs=(pt,act,list,own)=>{const ic=[...new Set(list.map(g=>g.n))].slice(0,3).map(n=>gart(n)).join('');
@@ -654,7 +657,7 @@ const ptabs=(pt,act,list,own)=>{const ic=[...new Set(list.map(g=>g.n))].slice(0,
 function profile(){
  const m=S.me,pt=V.ptab||'gifts',rt=rate(m,S.gifts.length,S.stories.length);
  const body=pt==='gifts'?gbody(S.gifts,'own'):pt==='stories'?`<div class="tiles"><label class="tile add">${I('cam')}<input type="file" id="sp" accept="image/*" hidden></label>${S.stories.map((x,i)=>`<button class="tile" style="background-image:url(${esc(x.img)});--i:${i}" data-a="sub" data-g="story:${i}"></button>`).join('')}</div>${S.stories.length?'':'<p class="mut empty">Добавь первую публикацию</p>'}`:'<p class="mut empty">Архив публикаций пуст</p>';
- return `<div class="top tov"><button class="rb" data-a="soon">${I('qr')}</button>${ptit(m.name,S.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({photo:m.photo,name:m.name,init:(m.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>в сети</span>'})}
+ return `<div class="top tov"><button class="rb" data-a="soon">${I('qr')}</button>${ptit(m.name,S.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({badge:m.badge,photo:m.photo,name:m.name,init:(m.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>в сети</span>'})}
  <div class="pbtns"><label class="pb">${I('cam')}<span>Выбрать фото</span><input type="file" id="ph" accept="image/*" hidden></label><button class="pb" data-a="sub" data-g="edit">${I('edit')}<span>Изменить</span></button><button class="pb" data-a="tab" data-g="settings">${I('settings')}<span>Настройки</span></button></div>
  ${chcard(m.chp,true)}${infoCard(m)}${ptabs(pt,'ptab',S.gifts,true)}${pt==='gifts'?`<div class="chips"><button class="chip on" data-a="noop">Все подарки</button><button class="chip" data-a="soon">＋ Добавить коллекцию</button></div>`:''}${body}</div>${pt==='gifts'?`<button class="fab" data-a="gsend">${I('gift')}Отправить подарки</button>`:''}`;
 }
@@ -680,7 +683,7 @@ function settings(){
  <div class="grp">${item('profile','Аккаунт','Номер, юзернейм, «О себе»','sub','edit')}${item('chats','Настройки чатов','Цвет, ночной режим, размер текста','sub','chatset')}${item('key','Конфиденциальность','Номер, онлайн, поиск','sub','priv')}${item('bell','Уведомления','Звуки, звонки, счётчик сообщений','soon')}${item('pie','Данные и память','Загрузка медиафайлов','soon')}${item('folder','Папки с чатами','Сортировка чатов по папкам','soon')}${item('dev','Устройства','Активные сеансы','soon')}${item('bat','Энергосбережение','Экономия при низком заряде','soon')}${item('globe','Язык','Русский','soon')}</div>
  <div class="grp">${item('star','Numa Premium','','soon')}${item('star','Звёзды Numa',S.stars+' <i class="st"></i>','sub','stars')}${item('globe','TON','Кошелёк','sub','ton')}${item('shop','Numa для бизнеса','','soon')}${item('gift','Отправить подарок','','sub','gifts')}</div>
  <div class="grp"><div class="gt">Помощь</div>${item('chats','Задать вопрос','','soon')}${item('help','Вопросы о Numa','','soon')}${item('out','Выйти','','logout')}</div>
- <p class="mut" style="font-size:.85em">Numa 0.8.1</p></div>`;
+ <p class="mut" style="font-size:.85em;padding:8px" data-a="ver">Numa 0.8.1</p></div>`;
 }
 function story(i){
  const s=S.stories[+i];if(!s)return hd('Публикация',1);
@@ -689,7 +692,7 @@ function story(i){
 const nm=u=>u===U.uid?S.me.name:(PEERS[u]?PEERS[u].name:'Собеседник');
 const msgsHtml=()=>MSG.length?MSG.map((x,i)=>{const me=x.from===U.uid?'me':'';
  if(x.gift)return `<div class="gsv">${me?'Вы отправили подарок':esc(nm(x.from))+' отправил(а) вам подарок'} стоимостью ${x.price||'—'} звёзд</div><div class="gcard">${gart(x.gift)}<div class="gfrom">Подарок от ${pav(PEERS[x.from],'xs')}${esc(nm(x.from))}</div>${x.c?`<div class="gcm">${esc(x.c)}</div>`:''}<button class="gbtn" data-a="gview" data-g="${i}">Посмотреть</button></div>`;
- return `<div class="b ${me}">${esc(x.t)}<span class="tm">${hm(x.ts)}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
+ return `<div class="b ${me}">${esc(x.t)}<span class="tm">${hm(x.ts)}${me?ticks(i):''}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
 let GS=null;
 function gsheetInner(o){
  const prn=gprice(o),pr=prn||'—',dt=o.ts?new Date(o.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).replace(/\s?г\.?$/,'')+' в '+hm(o.ts):'—';
@@ -709,7 +712,7 @@ function openSheet(o){setTimeout(play);GS=o;document.body.insertAdjacentHTML('be
 function showGift(i){const x=MSG[i];if(!x)return;const mine=x.from===U.uid,cp=(V.sub||'').split(':')[1];
  openSheet({n:x.gift,from:x.from,to:mine?cp:U.uid,ts:x.ts,price:x.price,no:x.no,c:x.c,mode:mine?'sent':'recv'})}
 function chatHead(id){const me=id===U.uid,p=PEERS[id];
- return `<div class="hd"><button class="ib" data-a="back">${I('back')}</button>${me?`<div class="av sm">${I('bm')}</div><h1 style="font-size:17px">Избранное</h1>`:`<button class="hdp" data-a="user" data-g="${id}">${pav(p,'sm')}<span class="ht">${esc(p?p.name:'')}</span></button>`}<button class="ib" data-a="sub" data-g="gifts:${id}">${I('gift')}</button></div>`}
+ return `<div class="hd"><button class="ib" data-a="back">${I('back')}</button>${me?`<div class="av sm">${I('bm')}</div><h1 style="font-size:17px">Избранное</h1>`:`<button class="hdp" data-a="user" data-g="${id}">${pav(p,'sm')}<span><span class="ht">${esc(p?p.name:'')}${bdg(p)}</span><small class="mut" style="display:block">${seenSpan(id)}</small></span></button>`}<button class="ib" data-a="sub" data-g="gifts:${id}">${I('gift')}</button></div>`}
 function chat(id){
  return chatHead(id)+`<div class="msgs" id="ms">${msgsHtml()}</div>
  <div class="compose"><button class="att" data-a="soon">${I('clip')}</button><input id="mi" placeholder="Сообщение" autocomplete="off"><button class="sendb" data-a="send" data-g="${id}">${I('send')}</button></div>`;
@@ -723,7 +726,7 @@ function channel(id){const d=CHN[id]||{},own=d.owner===U.uid,sb=(S.me.subs||[]).
 
 function chinfo(id){const d=CHN[id]||{},own=d.owner===U.uid,sb=(S.me.subs||[]).includes(id),mu=!(S.unm||[]).includes(id);
  return `<div class="top"><button class="rb" data-a="back">${I('back')}</button><span style="flex:1"></span>${own?`<button class="rb" data-a="sub" data-g="chedit:${id}">${I('edit')}</button>`:`<button class="rb" data-a="chmenu">${I('more')}</button>`}</div>
- <div class="sc ctr">${phead({photo:d.photo,name:d.name||'',init:(d.name||'?').charAt(0).toUpperCase(),sub:'<span>публичный канал</span>'})}
+ <div class="sc ctr">${phead({badge:d.badge,photo:d.photo,name:d.name||'',init:(d.name||'?').charAt(0).toUpperCase(),sub:'<span>публичный канал</span>'})}
  ${d.desc?`<p class="bio mut" style="margin-top:12px">${esc(d.desc)}</p>`:'<div style="height:14px"></div>'}
  <div class="grp"><button class="it" data-a="copy" data-g="@${esc(d.handle)}"><span class="tx"><b>@${esc(d.handle)}</b><small>Адрес канала, нажми, чтобы скопировать</small></span></button></div>
  <div class="grp">${row('Подписчики',`<em class="acc">${d.count!=null?d.count:''}</em>`,own?'sub':'noop','chsubs:'+id)}${own?row('Администраторы','<em class="acc">1</em>','sub','chadm:'+id)+row('Настройки канала','','sub','chedit:'+id):''}${!own&&sb?row('Звук уведомлений',`<em class="acc">${mu?'Выключен':'Включён'}</em>`,'cmute',id):''}</div>
@@ -739,12 +742,12 @@ let VP=null;
 async function loadUser(uid){const p=await getPeer(uid);
  const [a,b]=await Promise.all(['stories','gifts'].map(c=>getDocs(query(collection(fs,'users',uid,c),orderBy('ts','desc')))));
  const gl=b.docs.map(d=>({_id:d.id,...d.data()})).filter(g=>!g.hid);await Promise.all([...new Set(gl.map(g=>g.from).filter(Boolean))].map(u=>getPeer(u)));
- VP={uid,p,stories:a.docs.map(d=>d.data()),gifts:gl,pt:'gifts'}}
+ watchPeer(uid);VP={uid,p,stories:a.docs.map(d=>d.data()),gifts:gl,pt:'gifts'}}
 function userProfile(){
  if(!VP)return hd('Профиль',1);
  const p=VP.p,rt=rate(p,VP.gifts.length,VP.stories.length),pt=VP.pt==='archive'?'gifts':VP.pt;
  const body=pt==='gifts'?gbody(VP.gifts,'v'):(VP.stories.length?`<div class="tiles">${VP.stories.map((x,i)=>`<button class="tile" style="background-image:url(${esc(x.img)});--i:${i}" data-a="sub" data-g="vstory:${i}"></button>`).join('')}</div>`:'<p class="mut empty">Публикаций пока нет</p>');
- return `<div class="top tov"><button class="rb" data-a="back">${I('back')}</button>${ptit(p.name,VP.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({photo:p.photo,name:p.name,init:(p.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>Уровень '+rt+'</span>'})}
+ return `<div class="top tov"><button class="rb" data-a="back">${I('back')}</button>${ptit(p.name,VP.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({badge:p.badge,photo:p.photo,name:p.name,init:(p.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+seenSpan(VP.uid)})}
  <div class="pbtns two"><button class="pb" data-a="open" data-g="${VP.uid}">${I('chats')}<span>Написать</span></button><button class="pb" data-a="sub" data-g="gifts:${VP.uid}">${I('gift')}<span>Подарок</span></button></div>
  ${chcard(p.chp,false)}${infoCard(p)}${ptabs(pt,'vptab',VP.gifts,false)}${body}</div>`;
 }
@@ -840,7 +843,31 @@ async function buy(to){if(BUSY)return;const gi=GIFTS[PICK],cm=$('#gc').value.tri
   anim='push';render();confetti()}
  catch(e){toast(e.message==='end'?'Этот подарок распродан':'Не удалось купить')}finally{BUSY=false}}
 document.addEventListener('scroll',e=>{const c=e.target;if(c.classList?.contains('sc'))$('.fab')?.classList.toggle('show',c.scrollTop>160)},true);
+
+const SCAL='M'+Array.from({length:20},(_,i)=>{const a=i*Math.PI/10,r=i%2?9.7:11.4;return (12+r*Math.cos(a)).toFixed(1)+' '+(12+r*Math.sin(a)).toFixed(1)}).join('L')+'Z';
+const BDG={ok:['Проверен','#2f9df4',SCAL,'M7.5 12.3l3 3 6-6.3'],video:['Видеоблогер','#8e5cf0',SCAL,'M7 9h7v6H7zM14 11l3-2v6l-3-2'],clip:['Клипмейкер','#14b8a6',SCAL,'M10 16V8l6-1v7M10 16a1.6 1.6 0 11-.1 0M16 14a1.6 1.6 0 11-.1 0'],top:['Топ-игрок','#e6a117','M12 1l10 4v7c0 6-4.500 9.500-10 11C6.500 21.500 2 18 2 12V5z','M12 7l1.500 3.200 3.500.4-2.600 2.400.7 3.500-3.100-1.800-3.100 1.800.7-3.500L7 10.600l3.500-.4z'],hold:['Холдер','#3b5bdb','M7 3h10l5 6-10 13L2 9z','M7 9.500h10M9.500 9.500L12 17l2.500-7.500']};
+const bdg=p=>{const b=p&&BDG[p.badge];return b?`<svg class="bdg" viewBox="0 0 24 24"><title>${b[0]}</title><path fill="${b[1]}" d="${b[2]}"/><path fill="none" stroke="#fff" stroke-width="1.700" stroke-linecap="round" stroke-linejoin="round" d="${b[3]}"/></svg>`:''};
+const seenText=p=>{const t=tms(p&&p.seen);if(!t)return 'был(а) недавно';const d=Date.now()-t;if(p.on&&d<100000)return 'в сети';if(d<60000)return 'был(а) только что';if(d<36e5)return `был(а) ${pl(Math.floor(d/6e4),['минуту','минуты','минут'])} назад`;const x=new Date(t);return 'был(а) '+(x.toDateString()===new Date().toDateString()?'сегодня':x.toLocaleDateString('ru-RU',{day:'numeric',month:'short'}))+' в '+hm(t)};
+const seenSpan=id=>`<span data-seen="${id}">${seenText(PEERS[id])}</span>`;
+let ME=null,MEUN=null;
+function beat(on){if(!U||!S.me)return;updateDoc(doc(fs,'users',U.uid),S.priv.online?{seen:serverTimestamp(),on}:{seen:null,on:false}).catch(()=>{})}
+setInterval(()=>{const id=U&&S.me?U.uid:null;if(id!==ME){ME=id;MEUN&&MEUN();MEUN=null;if(id){beat(true);MEUN=onSnapshot(doc(fs,'users',id),d=>{const v=d.data();if(!v||d.metadata.hasPendingWrites||!S.me)return;if(v.badge!==S.me.badge||v.stars!==S.stars){S.me.badge=v.badge;S.me.stars=S.stars=v.stars;S.me.ops=v.ops;cacheMe();if(!V.sub)render()}})}}
+ document.querySelectorAll('[data-seen]').forEach(e=>e.textContent=seenText(PEERS[e.dataset.seen]))},3000);
+setInterval(()=>{if(!document.hidden)beat(true)},60000);
+document.addEventListener('visibilitychange',()=>beat(!document.hidden));
+const TICK=n=>`<svg class="tk" viewBox="0 0 20 12"><path d="${n?'M1 6.5l3.500 3.500L12 2M9 9.500l.5.500L17 2':'M5 6.500L8.500 10 16 2'}"/></svg>`;
+const ticks=i=>{const to=(V.sub||'').split(':')[1];const pu=to===U.uid?0:(S.cl.find(c=>c.peer===to)?.pu||0);return TICK(MSG.slice(i).filter(m=>m.from===U.uid).length>pu)};
+let FIXING=false;
+async function fixNo(){if(FIXING)return;FIXING=true;try{for(const g of S.gifts.filter(g=>g.n==='Пепе'&&!g.no).sort((a,b)=>a.ts-b.ts)){await runTransaction(fs,async t=>{const c=doc(fs,'counters','pepesold'),r=doc(fs,'users',U.uid,'gifts',g._id),cs=await t.get(c),gs=await t.get(r);if(!gs.exists()||gs.data().no)return;const n=(cs.exists()?cs.data().n:0)+1;t.set(c,{n});t.update(r,{no:n})})}}catch(e){}finally{FIXING=false}}
+function admPanel(){overlay(`<h3>Админ панель</h3><input class="inp" id="au" placeholder="Номер, @юзернейм или @канал"><div class="lbl">Галочка</div><div class="bpick">${Object.entries(BDG).map(([k,b])=>`<button class="chip" data-a="admbadge" data-g="${k}">${bdg({badge:k})} ${b[0]}</button>`).join('')}<button class="chip" data-a="admbadge" data-g="">Снять</button></div><div class="lbl">Звёзды</div><input class="inp" id="as" type="number" placeholder="Сколько выдать"><button class="btn" data-a="admstars">Выдать звёзды</button>`)}
+async function admDo(kind,g){const r=await db.find($('#au').value);if(!r){toast('Не найден');return}
+ const ref=r.channel?doc(fs,'channels',r.id):doc(fs,'users',r.uid);
+ try{if(kind==='badge'){await updateDoc(ref,{badge:g});r.badge=g}else{const n=Math.floor(+$('#as').value);if(r.channel||!(n>0)){toast('Звёзды выдаются только людям, числом больше 0');return}await updateDoc(ref,{stars:increment(n),ops:arrayUnion({k:'in',n,t:'Подарок от администрации',w:'',ts:Date.now()})})}toast('Готово')}catch(e){toast('Нет доступа. Проверьте правила')}}
 async function act(a,g){
+ if(a==='ver'){overlay('<h3>Введите код</h3><input class="inp" id="ac" type="password" autocomplete="off"><button class="btn" data-a="admlogin">Войти</button>');return}
+ if(a==='admlogin'){try{await setDoc(doc(fs,'admins',U.uid),{code:$('#ac').value.trim().toUpperCase()})}catch(e){toast('Неверный код');return}document.querySelectorAll('.ov').forEach(o=>o.remove());admPanel();return}
+ if(a==='admbadge'){await admDo('badge',g);return}
+ if(a==='admstars'){await admDo('stars');return}
  if(a==='sub'&&g==='gifts')a='gsend';else if(a==='sub'&&g?.startsWith('gifts:'))g='shop:'+g.slice(6);
  if(a!=='chmenu')V.menu=false;
  if(!['buyok','upintro','upgo','soon','noop','gtoggle','gopen','gclose','gsell','gback','gsellok'].includes(a))document.querySelectorAll('.ov').forEach(o=>o.remove());
@@ -897,7 +924,7 @@ async function act(a,g){
  else if(a==='gview'){showGift(+g);return}
  else if(a==='gclose'){const o=document.querySelector('.ov');if(o){o.classList.add('out');setTimeout(()=>o.remove(),210)}return}
  else if(a==='gopen'){const [k,i]=g.split(':'),x=(k==='own'?S.gifts:(VP?VP.gifts:[]))[+i];if(!x)return;
-  openSheet(k==='own'?{n:x.n,from:x.from,ts:x.ts,c:x.c,p:x.p,id:x._id,hid:!!x.hid,nft:x.nft,no:x.no||x.id,mode:'recv'}:{n:x.n,from:x.from,ts:x.ts,c:x.c,mode:'view',nft:x.nft,no:x.no||x.id,owner:VP.p.name});return}
+  openSheet(k==='own'?{n:x.n,from:x.from,ts:x.ts,c:x.c,p:x.p,id:x._id,hid:!!x.hid,nft:x.nft&&{...x.nft,no:x.no||x.nft.no},no:x.n==='Пепе'?x.no:x.no||x.id,mode:'recv'}:{n:x.n,from:x.from,ts:x.ts,c:x.c,mode:'view',nft:x.nft&&{...x.nft,no:x.no||x.nft.no},no:x.n==='Пепе'?x.no:x.no||x.id,owner:VP.p.name});return}
  else if(a==='gtoggle'){const x=S.gifts.find(q=>q._id===g);if(!x)return;x.hid=!x.hid;
   updateDoc(doc(fs,'users',U.uid,'gifts',g),{hid:x.hid}).catch(()=>toast('Не удалось сохранить'));
   if(GS&&GS.id===g){GS.hid=x.hid;const sh=$('.ov .sh');if(sh)sh.innerHTML=GS.nft?nsheet(GS):gsheetInner(GS);play()}
