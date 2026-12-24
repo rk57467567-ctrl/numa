@@ -460,6 +460,10 @@ body,button,input,textarea,select{font-weight:600}
 .pop{position:fixed;left:18px;z-index:60;min-width:220px;border-radius:18px;padding:6px;background:rgba(38,38,41,.9);color:#fff;border:1px solid rgba(255,255,255,.12);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 12px 34px rgba(0,0,0,.5);transform-origin:top left;animation:popin .2s cubic-bezier(.2,.9,.3,1.3)}@keyframes popin{from{opacity:0;transform:scale(.6)}}
 .pop button{display:flex;align-items:center;gap:16px;width:100%;padding:12px 14px;border:0;background:none;color:inherit;font-size:16px}.pop .vi{margin:0}.pop button:active{background:rgba(255,255,255,.08);border-radius:12px}
 #snow{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:6}#snow i{position:absolute;top:-12px;font-style:normal;color:#fff;opacity:.55;animation:snow linear infinite}@keyframes snow{to{transform:translate(var(--x),105vh) rotate(180deg)}}
+
+#snow{z-index:50!important}
+.msgs .b .tm{float:right;display:flex;align-items:center;white-space:nowrap;margin:5px 0 -2px 10px;line-height:1}.msgs .b .tm .tk{display:block;flex:none;margin-left:3px}
+.msgs .b.me{padding:8px 11px 8px 13px}
 </style>
 </head>
 <body>
@@ -793,7 +797,7 @@ function userProfile(){
 function vstory(i){const x=VP&&VP.stories[+i];if(!x)return hd('Публикация',1);
  return hd(new Date(x.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'long'}),1)+`<div class="vwr" style="background-image:url(${esc(x.img)})"></div>`}
 function chatset(){
- return hd('Настройки чатов',1)+`<div class="sc"><div class="lbl">Цвет</div><div class="sws">${COLORS.map(c=>`<button class="dot ${c===S.accent?'on':''}" style="background:${c}" data-a="accent" data-g="${c}"></button>`).join('')}</div>
+ return hd('Настройки чатов',1)+`<div class="sc"><button class="btn ghost" data-a="sub" data-g="snowset">❄ Снег</button><div class="lbl">Цвет</div><div class="sws">${COLORS.map(c=>`<button class="dot ${c===S.accent?'on':''}" style="background:${c}" data-a="accent" data-g="${c}"></button>`).join('')}</div>
  <div class="lbl">Тема</div><div class="seg">${[['auto','Авто'],['light','Светлая'],['dark','Тёмная']].map(x=>`<button class="${S.theme===x[0]?'on':''}" data-a="theme" data-g="${x[0]}">${x[1]}</button>`).join('')}</div>
  <div class="lbl">Размер текста</div><input type="range" id="fs" min="13" max="19" value="${S.size}"><div class="lbl">Масштаб интерфейса</div><input type="range" id="zm" min="85" max="125" value="${Math.round((S.zoom||1)*100)}"><div class="grp" style="margin-top:18px">${row('Жирный шрифт',sw(S.bold),'bold')}</div></div>`;
 }
@@ -824,7 +828,7 @@ function render(){
  if(!S.me){A.innerHTML=reg();$('#n').oninput=chk;$('#nm').oninput=chk;return}
  let h,tabs=true;const s=V.sub;
  if(s){tabs=false;const [k,a]=s.split(':');
-  h=({chat,chatset,priv,gifts,stars,ton,edit,story,user:userProfile,vstory,newch,ch:channel,chinfo,chsubs,chadm,chedit,topup,shop}[k]||ton)(a);
+  h=({snowset,chat,chatset,priv,gifts,stars,ton,edit,story,user:userProfile,vstory,newch,ch:channel,chinfo,chsubs,chadm,chedit,topup,shop}[k]||ton)(a);
  }else h={chats:chatList,contacts:search,profile:profile,settings:settings}[V.tab]();
  const out=h+(tabs?`<div class="tabs">${[['chats','Чаты'],['contacts','Контакты'],['settings','Настройки'],['profile','Профиль']].map(t=>`<button class="${V.tab===t[0]?'on':''}" data-a="tab" data-g="${t[0]}">${t[0]==='profile'?av('mini'):I(t[0])}<span>${t[1]}</span></button>`).join('')}</div>`:'');if(soft)morph(A,out);else A.innerHTML=out;
  if(!soft&&st){const n=$('#app .sc');if(n)n.scrollTop=st}
@@ -991,9 +995,16 @@ document.addEventListener('click',e=>{const open=document.querySelector('.pop');
  const items=[[name?'Копировать имя':phone?'Копировать номер':'Копировать','M9 9h11v12H9zM5 15H4V3h11v2',()=>copy(val)]];
  if(own&&!phone)items.push([name?'Изменить имя':'Изменить','M4 20l1-5L16 4l4 4L9 19zM14 6l4 4',()=>[...document.querySelectorAll('.pbtns .pb')].find(b=>b.textContent.includes('Изменить'))?.click()]);
  popMenu(name||row,items)},true);
-const snow=document.createElement('div');snow.id='snow';snow.innerHTML=Array.from({length:55},(_,i)=>`<i style="left:${(i*37+i*i)%100}%;font-size:${i%4?3+i%3:8+i%5}px;animation-duration:${9+(i*7)%11}s;animation-delay:-${(i*13)%20}s;--x:${(i*29)%60-30}px">${i%4?'●':'❄'}</i>`).join('');document.body.append(snow);
-setInterval(()=>{snow.hidden=!(S.me&&((V.tab==='profile'&&!V.sub)||(V.sub||'').startsWith('user:')))},300);
+const SN=Object.assign({on:1,n:55,v:1,s:1},(()=>{try{return JSON.parse(localStorage.getItem('snow'))}catch(e){}})());
+const snow=document.createElement('div');snow.id='snow';document.body.append(snow);
+const saveSnow=()=>{try{localStorage.setItem('snow',JSON.stringify(SN))}catch(e){}};
+function buildSnow(){snow.hidden=!SN.on;snow.innerHTML=SN.on?Array.from({length:SN.n},(_,i)=>`<i style="left:${(i*37+i*i)%100}%;font-size:${((i%4?3+i%3:8+i%5)*SN.s).toFixed(1)}px;animation-duration:${((9+(i*7)%11)/SN.v).toFixed(1)}s;animation-delay:-${((i*13)%20/SN.v).toFixed(1)}s;--x:${(i*29)%60-30}px">${i%4?'●':'❄'}</i>`).join(''):''}
+buildSnow();
+const SNR=[['n','Количество частиц',10,160,5],['v','Скорость',.4,3,.1],['s','Размер',.6,2,.1]];
+function snowset(){return hd('Снег',1)+`<div class="sc"><button class="btn" data-a="snowon">${SN.on?'Выключить снег':'Включить снег'}</button>${SNR.map(r=>`<div class="lbl">${r[1]}: <b id="sv_${r[0]}">${SN[r[0]]}</b></div><input type="range" style="width:100%" data-sn="${r[0]}" min="${r[2]}" max="${r[3]}" step="${r[4]}" value="${SN[r[0]]}">`).join('')}</div>`}
+document.addEventListener('input',e=>{const k=e.target.dataset?.sn;if(!k)return;SN[k]=+e.target.value;const o=$('#sv_'+k);if(o)o.textContent=SN[k];saveSnow();buildSnow()});
 async function act(a,g){
+ if(a==='snowon'){SN.on=SN.on?0:1;saveSnow();buildSnow();render();return}
  if(a==='wear'){wear(g);return}
  if(a==='pin'){pin(g);return}
  if(a==='xview'){const x=MSG[+g];if(x?.xfer)openSheet({nft:x.xfer,no:x.xfer.no,mode:'view',owner:x.from===U.uid?PEERS[(V.sub||'').split(':')[1]]?.name:S.me.name});return}
