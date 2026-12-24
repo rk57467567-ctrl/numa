@@ -438,6 +438,12 @@ span.ga.lot{display:block;aspect-ratio:1}.lot>img,.lot>svg{display:block;width:1
 .pn{position:absolute;left:6px;top:6px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;z-index:2;display:grid;place-items:center}.pn .vi{width:15px;height:15px;margin:0}
 .xcard{position:relative;overflow:hidden;align-self:center;flex:none;width:min(78%,290px);border-radius:18px;padding:14px;text-align:center;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35)}.xcard .npat{height:100%}.xcard>*:not(.npat):not(.rib){position:relative}.xcard .nm{display:block;width:110px;height:110px;margin:0 auto}.xcard .nm .ga{width:100%;height:100%}.xcard h4,.xcard p{margin:4px 0}.xcard p{opacity:.8}.xt>div{display:flex;gap:10px;justify-content:center}.xt span{flex:1;text-align:right;opacity:.75}.xt b{flex:1;text-align:left}.xcard .gbtn{margin-top:10px}
 .nbtns button{font-size:12px}
+
+body,button,input,textarea,select{font-weight:600}
+.bcard{background:var(--card);border-radius:16px;padding:12px 14px;margin:12px 0;text-align:left}.bcard>div{display:flex;align-items:center;gap:10px;margin-top:10px}.bcard .bdg{width:28px;height:28px;margin:0}
+#stage::after{content:'';position:absolute;left:50%;top:50%;width:420px;height:420px;margin:-210px;pointer-events:none;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 8deg,transparent 8deg 24deg);-webkit-mask:radial-gradient(circle,#000 20%,transparent 65%);mask:radial-gradient(circle,#000 20%,transparent 65%);animation:rays 6s linear infinite}@keyframes rays{to{transform:rotate(360deg)}}
+.nhd.won .nm{animation:won .7s cubic-bezier(.2,.9,.3,1.5)}@keyframes won{from{transform:scale(.4) rotate(-12deg);opacity:0}}
+.nhd.won::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 35%,#fff,transparent 60%);animation:flash .8s forwards;pointer-events:none}@keyframes flash{to{opacity:0}}
 </style>
 </head>
 <body>
@@ -495,17 +501,17 @@ const trow=(l,a,i,id)=>`<div class="sr"><span class="sl">${l}</span><span class=
 const nhead=(x,live)=>`<div class="nhd" id="nhd" style="background:${bgc(x)}">${pat(x)}${nart(x,live)}<h3>Plush Pepe <small>#${x.no||'?'}</small></h3><p>${NM[x.m][0]}</p></div>`;
 function nsheet(o){const x=o.nft,own=o.mode==='recv';return `${nhead(x,1)}${own?nbtns(o):''}<div class="grp"><div class="sr"><span class="sl">Владелец</span><span class="sv">${esc(own?S.me.name:o.owner||'')}</span></div>${trow('Модель',NM,x.m,'')}${trow('Узор',NP,x.p,'')}${trow('Фон',NB,x.b,'')}</div>${own?`<p class="gf">${o.hid?'Подарок скрыт.':'Подарок виден в Вашем профиле.'} <button class="lk" data-a="gtoggle" data-g="${o.id}">${o.hid?'Показать':'Скрыть'} ›</button></p>`:''}<button class="btn" data-a="gclose">OK</button>`}
 const sheetBody=h=>{const e=$('.ov .sh');if(e){e.innerHTML=h;e.scrollTop=0;play()}};
-const upIntro=()=>`<div class="nhd" style="background:${bgc({b:4})}">${pat({p:0})}${nart({m:0},1)}<h3>Улучшение подарка</h3><p>Подарок станет уникальным коллекционным.</p></div><p class="sb">Уникальный номер, модель, фон и узор.</p><button class="btn" data-a="upgo">Улучшить за ★ 25</button><button class="btn ghost" data-a="gclose">Отмена</button>`;
+const upIntro=()=>`<div class="nhd" style="background:${bgc({b:4})}">${pat({p:0})}${nart({m:0},1)}<h3>Улучшение подарка</h3><p>Подарок станет уникальным коллекционным.</p></div><p class="sb">Уникальный номер, модель, фон и узор.</p><button class="btn" data-a="upgo">Улучшить за <i class="st"></i> 25</button><button class="btn ghost" data-a="gclose">Отмена</button>`;
 let UPB=false;
 async function upgrade(){if(UPB||!GS)return;if(S.stars<25){toast('Не хватает звёзд');return}UPB=true;const o=GS;
  const x={m:roll(NM),b:roll(NB),p:roll(NP)},op={k:'out',n:25,t:'Улучшение подарка',w:'',ts:Date.now()};
- try{await runTransaction(fs,async t=>{const c=doc(fs,'counters','pepesold'),g=doc(fs,'users',U.uid,'gifts',o.id),u=doc(fs,'users',U.uid);
+ const tx=runTransaction(fs,async t=>{const c=doc(fs,'counters','pepesold'),g=doc(fs,'users',U.uid,'gifts',o.id),u=doc(fs,'users',U.uid);
    const cs=await t.get(c),gs=await t.get(g),us=await t.get(u);if(!gs.exists()||gs.data().nft||(us.data().stars??S.stars)<25)throw Error('no');
-   x.no=gs.data().no;const fresh=!x.no;if(fresh){x.no=(cs.exists()?cs.data().n:0)+1;t.set(c,{n:x.no})}t.update(g,{nft:x,...(fresh?{no:x.no}:{})});t.update(u,{stars:(us.data().stars??S.stars)-25,ops:[...(us.data().ops||[]),op].slice(-60)})})}
- catch(e){UPB=false;toast('Не удалось улучшить. Проверьте правила Firestore');return}
+   x.no=gs.data().no;const fresh=!x.no;if(fresh){x.no=(cs.exists()?cs.data().n:0)+1;t.set(c,{n:x.no})}t.update(g,{nft:x,...(fresh?{no:x.no}:{})});t.update(u,{stars:(us.data().stars??S.stars)-25,ops:[...(us.data().ops||[]),op].slice(-60)})}).then(()=>true,()=>false);const an=spin(x);
+ if(!await tx){UPB=false;toast('Не удалось улучшить. Проверьте правила Firestore');if(GS===o)sheetBody(upIntro());return}
  S.stars-=25;S.me.stars=S.stars;S.me.ops=[...(S.me.ops||[]),op].slice(-60);cacheMe();o.nft=x;o.no=x.no;
- await spin(x);
- UPB=false;if(GS===o&&$('#stage'))sheetBody(nsheet(o))}
+ await an;
+ UPB=false;if(GS===o&&$('#stage')){sheetBody(nsheet(o));$('.ov .nhd')?.classList.add('won');confetti()}}
 
 const ct=t=>{if(!t)return'';const d=new Date(t),n=new Date();return d.toDateString()===n.toDateString()?hm(t):d.toLocaleDateString('ru-RU',{day:'numeric',month:'short'})};
 const hm=t=>t?new Date(t).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}):'';
@@ -660,7 +666,7 @@ function rsheet(m,own){
 function openRating(m,own){GS=null;document.body.insertAdjacentHTML('beforeend',`<div class="ov" data-a="gclose"><div class="sh rs" data-a="noop">${rsheet(m,own)}</div></div>`)}
 
 const phead=o=>`<div class="phead">${wbg(o.worn)}${floats(o.pins)}<div class="pcover" data-a="pfull"${o.photo?` style="background-image:url(${esc(o.photo)})"`:''}>${o.photo?'':esc(o.init)}</div><div class="pinfo"><h2 class="pname">${esc(o.name)}${bdg(o)}</h2><div class="pst">${o.sub}</div></div></div>`;
-const infoCard=p=>{const r=[[fmt(p.number),'Телефон'],[p.bio,'О себе'],[p.user?'@'+p.user:'','Имя пользователя'],[p.bday?new Date(p.bday+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'','День рождения'],[p.addr,'Адрес'],[p.site,'Сайт']].filter(x=>x[0]);
+const infoCard=p=>{const r=[[fmt(p.number),'Телефон'],[p.bio,'О себе'],[p.user?'@'+p.user:'','Имя пользователя'],[p.bday?new Date(p.bday+'T00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'long'}):'','День рождения'],[p.addr,'Адрес'],[p.site,'Сайт'],[p.reg?'в Numa: '+new Date(p.reg).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'}):'','Дата регистрации']].filter(x=>x[0]);
  return `<div class="grp pic">${r.map(x=>`<div class="irow"><b>${esc(x[0])}</b><small>${x[1]}</small></div>`).join('')}</div>`};
 const gtile=(g,i,k)=>`<button class="gtile ${g.hid?'hid':''}" style="--i:${i}" data-k="${g._id}" data-a="gopen" data-g="${k}:${i}">${(k==='own'?S.me:VP?.p)?.pins?.some(p=>p.id===g._id)?`<span class="pn">${svi(VI.pin)}</span>`:g.from?pav(PEERS[g.from],'xs fr'):''}${g.nft?`<span class="nbg" style="background:${bgc(g.nft)}">${pat(g.nft)}</span>${nart(g.nft)}<span class="rib">#${g.no||g.nft.no}</span>`:gart(g.n)+(g.n==='Пепе'&&g.no?`<span class="rib">#${g.no}</span>`:'')}${g.hid?`<span class="eye">${I('eyeoff')}</span>`:''}</button>`;
 const gbody=(a,k)=>a.length?`<div class="gg">${a.map((g,i)=>gtile(g,i,k)).join('')}</div>`:'<p class="mut empty">Подарков пока нет</p>';
@@ -673,7 +679,7 @@ function profile(){
  const body=pt==='gifts'?gbody(S.gifts,'own'):pt==='stories'?`<div class="tiles"><label class="tile add">${I('cam')}<input type="file" id="sp" accept="image/*" hidden></label>${S.stories.map((x,i)=>`<button class="tile" style="background-image:url(${esc(x.img)});--i:${i}" data-a="sub" data-g="story:${i}"></button>`).join('')}</div>${S.stories.length?'':'<p class="mut empty">Добавь первую публикацию</p>'}`:'<p class="mut empty">Архив публикаций пуст</p>';
  return `<div class="top tov"><button class="rb" data-a="soon">${I('qr')}</button>${ptit(m.name,S.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({pins:m.pins,worn:m.worn,badge:m.badge,photo:m.photo,name:m.name,init:(m.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+'<span>в сети</span>'})}
  <div class="pbtns"><label class="pb">${I('cam')}<span>Выбрать фото</span><input type="file" id="ph" accept="image/*" hidden></label><button class="pb" data-a="sub" data-g="edit">${I('edit')}<span>Изменить</span></button><button class="pb" data-a="tab" data-g="settings">${I('settings')}<span>Настройки</span></button></div>
- ${chcard(m.chp,true)}${infoCard(m)}${ptabs(pt,'ptab',S.gifts,true)}${pt==='gifts'?`<div class="chips"><button class="chip on" data-a="noop">Все подарки</button><button class="chip" data-a="soon">＋ Добавить коллекцию</button></div>`:''}${body}</div>${pt==='gifts'?`<button class="fab" data-a="gsend">${I('gift')}Отправить подарки</button>`:''}`;
+ ${chcard(m.chp,true)}${infoCard(m)}${bcard(m)}${ptabs(pt,'ptab',S.gifts,true)}${pt==='gifts'?`<div class="chips"><button class="chip on" data-a="noop">Все подарки</button><button class="chip" data-a="soon">＋ Добавить коллекцию</button></div>`:''}${body}</div>${pt==='gifts'?`<button class="fab" data-a="gsend">${I('gift')}Отправить подарки</button>`:''}`;
 }
 
 function edit(){
@@ -718,7 +724,7 @@ function gsheetInner(o){
  const first=o.mode==='sent'?r('Для',pav(PEERS[o.to],'xs')+'<span>'+esc(nm(o.to))+'</span>'):r('От',pav(PEERS[o.from],'xs')+'<span>'+(o.from===U.uid?'Вы':esc(nm(o.from)))+'</span>'+chip);
  const title=o.mode==='sent'?'Вы отправили подарок':o.mode==='view'?'Подарок':'Подарок Вам';
  const sub=o.mode==='sent'?esc(nm(o.to))+' получил(а) этот подарок в профиль.':o.mode==='view'?esc(o.owner||'')+' получил(а) этот подарок.':(o.id?'Вы можете скрыть этот подарок из профиля.':'Подарок добавлен в твой профиль.');
- const note=o.mode==='recv'&&o.id&&prn?`<p class="gf">${left>0?`Продать за ${Math.floor(prn*.85)} ★ можно ещё ${Math.ceil(left/864e5)} дн.`:'Срок продажи (7 дней) истёк.'}</p>`:'';
+ const note=o.mode==='recv'&&o.id&&prn?`<p class="gf">${left>0?`Продать за ${Math.floor(prn*.85)} <i class="st"></i> можно ещё ${Math.ceil(left/864e5)} дн.`:'Срок продажи (7 дней) истёк.'}</p>`:'';
  const foot=o.mode==='recv'&&o.id?`<p class="gf">${o.hid?'Подарок скрыт из Вашего профиля.':'Подарок виден в Вашем профиле.'} <button class="lk" data-a="gtoggle" data-g="${o.id}">${o.hid?'Показать':'Скрыть'} ›</button></p>`:'';
  const up=o.n==='Пепе'&&o.mode==='recv'&&o.id?'<button class="btn" data-a="upintro"><svg class="upic" viewBox="0 0 24 24"><path d="M4 12h16v9H4zM3 8.500h18V12H3zM12 8.500V21"/><path class="upa" d="M12 7V1.500M9 4l3-3 3 3"/></svg>Улучшить</button>':'';
   return `${o.no&&o.n==='Пепе'?`<span class="crib">#${o.no}</span>`:''}${gart(o.n)}<h3>${title}</h3><p class="sb">${sub}</p><div class="grp">${first}${r('Дата',dt)}${r('Стоимость','<i class="st"></i> '+pr+sell)}${o.c?`<div class="sr gc">${esc(o.c)}</div>`:''}</div>${note}${foot}${up}<button class="btn" data-a="gclose">OK</button>`}
@@ -754,17 +760,17 @@ function chedit(id){const d=CHN[id]||{};return hd('Настройки канал
 function newch(){const f=(id,l,ph,max)=>`<div class="lbl">${l}</div><input class="inp" id="${id}" placeholder="${ph}" maxlength="${max}">`;
  return hd('Новый канал',1)+`<div class="sc">${f('e-cn','Название','Например, Новости',40)}${f('e-ch','Адрес канала','username',32)}<div class="lbl">Описание</div><textarea class="inp" id="e-cd" rows="3" maxlength="200" placeholder="О чём канал"></textarea><button class="btn" data-a="mkch" style="margin-top:22px">Создать канал</button></div>`}
 let VP=null;
-async function loadUser(uid){const p=await getPeer(uid);
- const [a,b]=await Promise.all(['stories','gifts'].map(c=>getDocs(query(collection(fs,'users',uid,c),orderBy('ts','desc')))));
- const gl=b.docs.map(d=>({_id:d.id,...d.data()})).filter(g=>!g.hid);await Promise.all([...new Set(gl.map(g=>g.from).filter(Boolean))].map(u=>getPeer(u)));
- watchPeer(uid);VP={uid,p,stories:a.docs.map(d=>d.data()),gifts:gl,pt:'gifts'}}
+async function loadUser(uid){const v=VP={uid,p:PEERS[uid]||await getPeer(uid),stories:[],gifts:[],pt:'gifts'};watchPeer(uid);
+ const get=c=>getDocs(query(collection(fs,'users',uid,c),orderBy('ts','desc')));const done=()=>{if(VP===v&&V.sub==='user:'+uid)render()};
+ get('stories').then(a=>{v.stories=a.docs.map(d=>d.data());done()}).catch(()=>{});
+ get('gifts').then(b=>{v.gifts=b.docs.map(d=>({_id:d.id,...d.data()})).filter(g=>!g.hid);done();Promise.all([...new Set(v.gifts.map(g=>g.from).filter(Boolean))].map(u=>getPeer(u))).then(done)}).catch(()=>{})}
 function userProfile(){
  if(!VP)return hd('Профиль',1);
  const p=VP.p,rt=rate(p,VP.gifts.length,VP.stories.length),pt=VP.pt==='archive'?'gifts':VP.pt;
  const body=pt==='gifts'?gbody(VP.gifts,'v'):(VP.stories.length?`<div class="tiles">${VP.stories.map((x,i)=>`<button class="tile" style="background-image:url(${esc(x.img)});--i:${i}" data-a="sub" data-g="vstory:${i}"></button>`).join('')}</div>`:'<p class="mut empty">Публикаций пока нет</p>');
  return `<div class="top tov"><button class="rb" data-a="back">${I('back')}</button>${ptit(p.name,VP.gifts)}<button class="rb" data-a="soon">${I('more')}</button></div><div class="sc ctr">${phead({pins:p.pins,worn:p.worn,badge:p.badge,photo:p.photo,name:p.name,init:(p.name||'?').charAt(0).toUpperCase(),sub:shield(rt)+seenSpan(VP.uid)})}
  <div class="pbtns two"><button class="pb" data-a="open" data-g="${VP.uid}">${I('chats')}<span>Написать</span></button><button class="pb" data-a="sub" data-g="gifts:${VP.uid}">${I('gift')}<span>Подарок</span></button></div>
- ${chcard(p.chp,false)}${infoCard(p)}${ptabs(pt,'vptab',VP.gifts,false)}${body}</div>`;
+ ${chcard(p.chp,false)}${infoCard(p)}${bcard(p)}${ptabs(pt,'vptab',VP.gifts,false)}${body}</div>`;
 }
 
 function vstory(i){const x=VP&&VP.stories[+i];if(!x)return hd('Публикация',1);
@@ -866,6 +872,7 @@ const CIRC=c=>`<circle cx="12" cy="12" r="11" fill="${c}"/>`;
 const wrap=b=>`<svg class="bdg" viewBox="0 0 24 24">${b}</svg>`;
 RAW.video=wrap(CIRC('#8e5cf0')+'<g fill="#fff"><rect x="6" y="11" width="12" height="7" rx="1.500"/><g><path d="M6 8h12v2.300H6z"/><path d="M8.500 8l-1 2.300M12 8l-1 2.300M15.500 8l-1 2.300" stroke="#8e5cf0"/><animateTransform attributeName="transform" type="rotate" values="0 6 10;-20 6 10;0 6 10;0 6 10" keyTimes="0;.15;.3;1" dur="2s" repeatCount="indefinite"/></g></g>');
 RAW.clip=wrap(CIRC('#0f9f8f')+'<rect x="7.500" y="4.500" width="9" height="15" rx="2" fill="none" stroke="#fff" stroke-width="1.500"/><g fill="#fff"><circle cx="10.800" cy="14.500" r="1.700"/><path d="M11.700 14.500V8.500l3 1v1.800l-2-.7v3.900z"/><animateTransform attributeName="transform" type="translate" values="0 0;0 -1.500;0 0" dur="1s" repeatCount="indefinite"/></g>');
+RAW.ok='<svg class="bdg" viewBox="0 0 48 48"><path fill="#3b9ef5" d="M45.0 24.0Q48.3 31.9 41.0 36.3Q39.0 44.6 30.5 44.0Q24.0 49.5 17.5 44.0Q9.0 44.6 7.0 36.3Q-0.3 31.9 3.0 24.0Q-0.3 16.1 7.0 11.7Q9.0 3.4 17.5 4.0Q24.0 -1.5 30.5 4.0Q39.0 3.4 41.0 11.7Q48.3 16.1 45.0 24.0Z"/><path fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M15 24.5l6.5 6.5L34 18"/></svg>';RAW.major='<svg class="bdg" viewBox="0 0 48 48"><path fill="#8658f6" d="M45.0 24.0Q48.3 31.9 41.0 36.3Q39.0 44.6 30.5 44.0Q24.0 49.5 17.5 44.0Q9.0 44.6 7.0 36.3Q-0.3 31.9 3.0 24.0Q-0.3 16.1 7.0 11.7Q9.0 3.4 17.5 4.0Q24.0 -1.5 30.5 4.0Q39.0 3.4 41.0 11.7Q48.3 16.1 45.0 24.0Z"/><path fill="#fff" d="M13 17l6.500 5L24 13l4.500 9 6.500-5-2.500 15h-17zM15.500 34h17v3h-17z"/></svg>';RAW.hold='<svg class="bdg" viewBox="0 0 48 48"><path fill="#f5940c" d="M45.0 24.0Q48.3 31.9 41.0 36.3Q39.0 44.6 30.5 44.0Q24.0 49.5 17.5 44.0Q9.0 44.6 7.0 36.3Q-0.3 31.9 3.0 24.0Q-0.3 16.1 7.0 11.7Q9.0 3.4 17.5 4.0Q24.0 -1.5 30.5 4.0Q39.0 3.4 41.0 11.7Q48.3 16.1 45.0 24.0Z"/><path fill="#fff" d="M24 10l12 4.500v9c0 8-5 12.500-12 15-7-2.500-12-7-12-15v-9z"/><path fill="#f5940c" d="M18 17.500h4v5h4v-5h4V31h-4v-5h-4v5h-4z"/></svg>';RAW.video='<svg class="bdg" viewBox="0 0 48 48"><path fill="#e0528f" d="M45.0 24.0Q48.3 31.9 41.0 36.3Q39.0 44.6 30.5 44.0Q24.0 49.5 17.5 44.0Q9.0 44.6 7.0 36.3Q-0.3 31.9 3.0 24.0Q-0.3 16.1 7.0 11.7Q9.0 3.4 17.5 4.0Q24.0 -1.5 30.5 4.0Q39.0 3.4 41.0 11.7Q48.3 16.1 45.0 24.0Z"/><path fill="#fff" d="M14 22h20v12a2 2 0 01-2 2H16a2 2 0 01-2-2zM13.500 15l19.500-3 1 6-19.500 3z"/><path stroke="#e0528f" stroke-width="2" d="M19 14.500l2 5M26 13.500l2 5"/></svg>';RAW.clip='<svg class="bdg" viewBox="0 0 48 48"><path fill="#12a594" d="M45.0 24.0Q48.3 31.9 41.0 36.3Q39.0 44.6 30.5 44.0Q24.0 49.5 17.5 44.0Q9.0 44.6 7.0 36.3Q-0.3 31.9 3.0 24.0Q-0.3 16.1 7.0 11.7Q9.0 3.4 17.5 4.0Q24.0 -1.5 30.5 4.0Q39.0 3.4 41.0 11.7Q48.3 16.1 45.0 24.0Z"/><rect x="15" y="11" width="18" height="26" rx="4" fill="none" stroke="#fff" stroke-width="3"/><circle cx="22" cy="29" r="3.500" fill="#fff"/><path fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" d="M24.500 29V18l4.500 2"/></svg>';
 const BDG={ok:['Галочка'],major:['Мажор'],hold:['Холд'],video:['Видеоблогер'],clip:['Короткие видео']};
 const blist=p=>[].concat((p&&p.badge)||[]).filter(k=>BDG[k]);
 let BID=0;const one=k=>{const n=++BID;return RAW[k].replace('<svg','<svg data-b="'+k+'"').replace(/vg(Hold|Major)/g,'vg$1'+n)};
@@ -874,7 +881,9 @@ const seenText=p=>{const t=tms(p&&p.seen);if(!t)return 'был(а) недавн�
 const seenSpan=id=>`<span data-seen="${id}">${seenText(PEERS[id])}</span>`;
 let ME=null,MEUN=null;
 function beat(on){if(!U||!S.me)return;updateDoc(doc(fs,'users',U.uid),S.priv.online?{seen:serverTimestamp(),on}:{seen:null,on:false}).catch(()=>{})}
-setInterval(()=>{const id=U&&S.me?U.uid:null;if(id!==ME){ME=id;MEUN&&MEUN();MEUN=null;if(id){beat(true);MEUN=onSnapshot(doc(fs,'users',id),d=>{const v=d.data();if(!v||d.metadata.hasPendingWrites||!S.me)return;if(String(v.badge)!==String(S.me.badge)||v.stars!==S.stars){S.me.badge=v.badge;S.me.stars=S.stars=v.stars;S.me.ops=v.ops;cacheMe();if(!V.sub)render()}})}}
+setInterval(()=>{const id=U&&S.me?U.uid:null;if(id!==ME){ME=id;MEUN&&MEUN();MEUN=null;if(id){beat(true);MEUN=onSnapshot(doc(fs,'users',id),d=>{const v=d.data();if(!v||!S.me)return;
+ const reg=v.reg||Date.parse(U.metadata?.creationTime)||0;if(!v.reg&&reg)updateDoc(doc(fs,'users',id),{reg}).catch(()=>{});if(S.me.reg!==reg){S.me.reg=reg;cacheMe();if(!V.sub)render()}
+ if(d.metadata.hasPendingWrites)return;if(String(v.badge)!==String(S.me.badge)||v.stars!==S.stars){S.me.badge=v.badge;S.me.stars=S.stars=v.stars;S.me.ops=v.ops;cacheMe();if(!V.sub)render()}})}}
  document.querySelectorAll('[data-seen]').forEach(e=>e.textContent=seenText(PEERS[e.dataset.seen]))},3000);
 setInterval(()=>{if(!document.hidden)beat(true)},60000);
 document.addEventListener('visibilitychange',()=>beat(!document.hidden));
@@ -915,6 +924,7 @@ function setPins(l){S.me.pins=l;if(PEERS[U.uid])PEERS[U.uid].pins=l;cacheMe();up
 function pin(id){const g=S.gifts.find(q=>q._id===id);if(!g?.nft)return;let l=S.me.pins||[];
  if(l.some(p=>p.id===id))l=l.filter(p=>p.id!==id);else{if(l.length>=6){toast('Можно закрепить до 6 подарков');return}l=[...l,{id,m:g.nft.m,b:g.nft.b,p:g.nft.p}]}
  setPins(l);toast(l.some(p=>p.id===id)?'Подарок закреплён':'Подарок откреплён');V.sub=null;V.tab='profile';render()}
+const bcard=p=>{const l=blist(p);return l.length?`<div class="bcard"><b>Значки пользователя:</b>${l.map(k=>`<div>${one(k)}<span>${BDG[k][0]}</span></div>`).join('')}</div>`:''};
 const floats=l=>(l||[]).slice(0,6).filter(p=>NM[p.m]).map((p,i)=>`<span class="flo f${i}" data-k="f${p.id}">${nart(p)}</span>`).join('');
 const wmini=p=>p&&p.worn&&NM[p.worn.m]?`<span class="wm">${nart(p.worn)}</span>`:'';
 const wbg=w=>w&&NB[w.b]?`<div class="wbg" style="background:${bgc(w)}">${pat(w)}</div>`:'';
@@ -944,10 +954,10 @@ function reel(el,a,end,ms,draw){const items=[draw(end),...Array.from({length:Mat
  el.firstChild.animate([{transform:`translateY(-${(items.length-1)/items.length*100}%)`},{transform:'translateY(0)'}],{duration:ms,easing:'cubic-bezier(.15,.7,.2,1)',fill:'both'})}
 function spin(x){const lab=a=>i=>`<div>${a[i][0]} <em class="pc">${a[i][1]}%</em></div>`;
  sheetBody(`<div id="stage"><div class="sbg"></div><div class="swin"></div></div><div class="grp">${[['Модель','rm'],['Фон','rb'],['Узор','rp']].map(r=>`<div class="sr"><span class="sl">${r[0]}</span><span class="sv rw" id="${r[1]}"></span></div>`).join('')}</div><button class="btn" id="skip">Пропустить</button>`);
- reel($('#rm'),NM,x.m,2600,lab(NM));reel($('#rb'),NB,x.b,3900,lab(NB));reel($('#rp'),NP,x.p,5200,lab(NP));
- reel($('.swin'),NM,x.m,2600,i=>`<div>${gimg('Пепе').replace('<img','<img style="filter:'+NM[i][2]+'"')}</div>`);
- reel($('.sbg'),NB,x.b,5200,i=>{const k={b:i,p:(x.p+i+NP.length-x.b)%NP.length};return `<div style="background:${bgc(k)}">${pat(k)}</div>`});
- return new Promise(ok=>{const t=setTimeout(ok,5500);$('#skip').onclick=()=>{$('.ov .sh')?.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===1)a.finish()});clearTimeout(t);setTimeout(ok,600)}})}
+ reel($('#rm'),NM,x.m,1400,lab(NM));reel($('#rb'),NB,x.b,2100,lab(NB));reel($('#rp'),NP,x.p,2800,lab(NP));
+ reel($('.swin'),NM,x.m,1400,i=>`<div>${gimg('Пепе').replace('<img','<img style="filter:'+NM[i][2]+'"')}</div>`);
+ reel($('.sbg'),NB,x.b,2800,i=>{const k={b:i,p:(x.p+i+NP.length-x.b)%NP.length};return `<div style="background:${bgc(k)}">${pat(k)}</div>`});
+ return new Promise(ok=>{const t=setTimeout(ok,2900);$('#skip').onclick=()=>{$('.ov .sh')?.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===1)a.finish()});clearTimeout(t);setTimeout(ok,600)}})}
 async function act(a,g){
  if(a==='wear'){wear(g);return}
  if(a==='pin'){pin(g);return}
