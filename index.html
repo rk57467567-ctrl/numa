@@ -494,6 +494,8 @@ body,button,input,textarea,select{font-weight:600}
 #cml{display:flex;flex-direction:column;gap:6px;width:100%}.cmrow{display:flex;gap:8px;align-items:flex-end}.cmrow .av{width:34px;height:34px;flex:none}
 
 .zoom{touch-action:none}.zoom button{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(40,40,44,.75);color:#fff;font-size:22px}
+
+.cpost{gap:10px!important}.cpost input:placeholder-shown~.sendb{display:grid!important;visibility:hidden}.cpost .att,.cpost .sendb{flex:none;width:42px;height:42px}
 </style>
 </head>
 <body>
@@ -1248,7 +1250,9 @@ async function act(a,g){
   await boot();V={tab:'chats',sub:null}}
  save();render();
 }
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sendb');if(b){e.preventDefault();act(b.dataset.a,b.dataset.g)}});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('.sendb');if(b){e.preventDefault();window.sentAt=Date.now();act(b.dataset.a,b.dataset.g)}});
+/* click от того же касания не должен попасть в соседнюю кнопку */
+window.addEventListener('click',e=>{if(Date.now()-(window.sentAt||0)<600&&e.target.closest('.compose')){e.preventDefault();e.stopImmediatePropagation()}},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.classList.contains('sendb'))act(b.dataset.a,b.dataset.g)});
 try{const c=JSON.parse(localStorage.getItem('numa-me')||'null');if(c&&c.uid&&c.me){U={uid:c.uid};S.me=c.me;S.stars=c.me.stars??100;PEERS[c.uid]=Object.assign({uid:c.uid},c.me);READY=true}}catch(e){}
 addEventListener('resize',()=>document.documentElement.style.setProperty('--ah',(innerHeight/(S.zoom||1))+'px'));
