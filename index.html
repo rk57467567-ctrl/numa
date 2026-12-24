@@ -1077,7 +1077,7 @@ async function cmsend(g){const i=$('#cmi'),t=i?.value.trim();if(!t)return;i.valu
 
 let CML=[],CMK='';
 const curPost=g=>{const[c,p]=g.split(':');return PO.find(q=>q.id===p)};
-function cm(g){const[c,p]=g.split(':'),x=PO.find(q=>q.id===p);
+function cm(){const g=CMK,[c,p]=g.split(':'),x=PO.find(q=>q.id===p);
  return `<div class="hd chd"><button class="rb" data-a="back">${I('back')}</button><div class="cpill">${cav(CHN[c]||{},'sm')}<span><span class="ht">Комментарии</span></span></div><span class="rb ghostrb"></span></div><div class="msgs" id="ms">${x?postCard(c,x,false):''}<div id="cml" data-k="cml">${CML.map((m,i)=>`<div class="cmrow" data-k="c${i}">${pav(PEERS[m.from]||{name:'?'},'sm')}<div class="b"><b class="pch">${esc(PEERS[m.from]?.name||'?')}</b>${esc(m.t)}<span class="tm">${hm(m.ts)}</span></div></div>`).join('')||'<div class="gsv">Комментариев пока нет…</div>'}</div></div><div class="compose cpost">${pav(S.me,'sm')}<input id="cmi" placeholder="Комментарий" maxlength="500" autocomplete="off"><button class="sendb" data-a="cmsend" data-g="${g}">${I('send')}</button></div>`}
 function comments(g){const[c,p]=g.split(':');CMU&&CMU();CML=[];CMK=g;V.sub='cm:'+g;anim='push';render();
  CMU=onSnapshot(query(collection(fs,'channels',c,'posts',p,'comments'),orderBy('ts'),limitToLast(100)),async s=>{const l=s.docs.map(x=>{const v=x.data({serverTimestamps:'estimate'});return{...v,ts:tms(v.ts)}});await Promise.all(l.map(m=>getPeer(m.from).catch(()=>{})));if(CMK!==g)return;CML=l;if(V.sub==='cm:'+g)render()},()=>toast('Нет доступа. Проверьте правила'))}
