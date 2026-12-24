@@ -496,6 +496,16 @@ body,button,input,textarea,select{font-weight:600}
 .zoom{touch-action:none}.zoom button{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(40,40,44,.75);color:#fff;font-size:22px}
 
 .cpost{gap:10px!important}.cpost input:placeholder-shown~.sendb{display:grid!important;visibility:hidden}.cpost .att,.cpost .sendb{flex:none;width:42px;height:42px}
+
+.msgs .b,.msgs .gcard,.msgs .gsv,.msgs .post,.msgs .xcard{animation:none!important}
+.gmrow{display:flex;gap:8px;align-items:flex-end;align-self:flex-start;max-width:90%;flex:none}.gmrow.mine{align-self:flex-end}.gmrow .b{max-width:100%}.gmrow .b.me{background:color-mix(in srgb,var(--accent) 55%,var(--card))!important;color:#fff}.sav{border:0;background:none;padding:0;flex:none}.sav .av{width:34px;height:34px}.gmrow .pch{margin-bottom:2px}
+#cml .gmrow{max-width:92%}
+.gico{background:linear-gradient(135deg,#8a5cf6,#3b9ef5)!important;color:#fff;display:grid;place-items:center;font-weight:800;border-radius:50%}
+.grow{display:flex;gap:12px;align-items:center;width:100%;padding:9px 14px;border:0;background:none;color:var(--fg);text-align:left}.grow .av{width:54px;height:54px;flex:none;font-size:22px}.grow b,.grow small{display:block}.grow small{color:var(--mut)}
+.zoom img{transform-origin:center;will-change:transform}
+.gtile{content-visibility:auto;contain-intrinsic-size:auto 110px}
+.pbtns .pb,.phead~* .pb{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sc.moving .wbg,.sc.moving .flo{animation:none!important}.sc.moving *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important;transition:none!important}
 </style>
 </head>
 <body>
@@ -667,7 +677,7 @@ function chatItems(){
  const fd=V.fold||'all',q=(V.cq||'').trim().toLowerCase(),all=chatArr();
  const a=V.srch?(q?all.filter(c=>(cname(c)+' '+(c.last||'')).toLowerCase().includes(q)):all):all.filter(c=>inFold(c,fd));
  const emp={all:'Чтобы написать человеку или найти канал, нажми на лупу вверху.',personal:'Личных чатов пока нет',channels:'Каналов пока нет',bots:'Ботов пока нет'}[fd];
- return a.map(c=>chatRow(c).replace('<b>','<b>'+pbdg(PEERS[c.peer]||CHN[c.id])).replace('</b>',bdg(PEERS[c.peer]||CHN[c.id])+'</b>')).join('')+(!V.srch&&(fd==='all'||!a.length)?`<p class="mut empty">${emp}</p>`:'')}
+ return (!V.srch&&fd==='all'?groupRow():'')+a.map(c=>chatRow(c).replace('<b>','<b>'+pbdg(PEERS[c.peer]||CHN[c.id])).replace('</b>',bdg(PEERS[c.peer]||CHN[c.id])+'</b>')).join('')+(!V.srch&&(fd==='all'||!a.length)?`<p class="mut empty">${emp}</p>`:'')}
 const gres=u=>u.channel?`<button class="li" data-a="och" data-g="${u.id}">${cav(u)}<div class="tx"><b>${I('mega')}${esc(u.name)}</b><span class="s">Канал · @${esc(u.handle)}</span></div></button>`:`<button class="li" data-a="open" data-g="${u.uid}">${pav(u)}<div class="tx"><b>${esc(u.name)}${u.uid===U.uid?' (это ты)':''}</b><span class="s">${fmt(u.number)}${u.user?' · @'+esc(u.user):''}</span></div></button>`;
 let gtm;
 function gsearch(){const q=(V.cq||'').trim(),r=$('#gres');if(!r)return;clearTimeout(gtm);
@@ -686,12 +696,12 @@ function search(){
 function initPhead(){const ph=$('.phead'),sc=$('.sc');if(!ph||!sc||sc._ph)return;sc._ph=1;
  let P=0,y0=0,p0=0,act=false,dec=false,last=0,dir=0,raf=0;const R=240;
  const ap=v=>{P=Math.max(0,Math.min(1,v));V.pp=P;ph.style.setProperty('--p',P);ph.style.setProperty('--ar',1/(1+.2*P));sc.style.setProperty('--p',P)};
- const to=v=>{cancelAnimationFrame(raf);const f=P,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/320),e=1-Math.pow(1-k,3);ap(f+(v-f)*e);if(k<1)raf=requestAnimationFrame(st)};raf=requestAnimationFrame(st)};
+ const busy=on=>{if(sc._busy===on)return;sc._busy=on;sc.classList.toggle('moving',on);ANI.forEach(a=>on?a.pause():a.play())};const to=v=>{cancelAnimationFrame(raf);busy(true);const f=P,t0=performance.now();const st=t=>{const k=Math.min(1,(t-t0)/320),e=1-Math.pow(1-k,3);ap(f+(v-f)*e);if(k<1)raf=requestAnimationFrame(st);else busy(false)};raf=requestAnimationFrame(st)};
  ph._to=to;ph._P=()=>P;ap(V.pp||0);
  sc.addEventListener('touchstart',e=>{cancelAnimationFrame(raf);y0=last=e.touches[0].clientY;p0=P;act=false;dec=false;dir=0},{passive:true});
  sc.addEventListener('touchmove',e=>{const y=e.touches[0].clientY,dy=y-y0;
   if(!dec&&Math.abs(dy)>5){dec=true;act=(sc.scrollTop<=0&&dy>0)||p0>0}
-  if(!act)return;
+  if(!act)return;busy(true);
   e.preventDefault();if(Math.abs(y-last)>1)dir=y>last?1:-1;last=y;ap(p0+dy/R)},{passive:false});
  const end=()=>{if(!act)return;act=false;to(dir>0?(P>.2?1:0):dir<0?(P<.8?0:1):Math.round(P))};
  sc.addEventListener('touchend',end);sc.addEventListener('touchcancel',end);
@@ -767,7 +777,7 @@ const nm=u=>u===U.uid?S.me.name:(PEERS[u]?PEERS[u].name:'Собеседник');
 const msgsHtml=()=>MSG.length?MSG.map((x,i)=>{const me=x.from===U.uid?'me':'';
   if(x.xfer){const n=x.xfer,l=(k,a,j)=>`<div><span>${k}</span><b>${a[j][0]}</b></div>`;return `<div class="gsv" data-k="${x.id}a">${me?'Вы передали подарок новому владельцу — '+esc(PEERS[(V.sub||'').split(':')[1]]?.name||''):esc(nm(x.from))+' передал(а) Вам подарок!'}</div><div class="xcard" data-k="${x.id}b" style="background:${bgc(n)}">${pat(n)}<span class="rib">подарок</span>${nart(n)}<h4>Подарок от ${esc(me?S.me.name:nm(x.from))}</h4><p>Plush Pepe #${n.no}</p><div class="xt">${l('Модель',NM,n.m)}${l('Фон',NB,n.b)}${l('Узор',NP,n.p)}</div><button class="gbtn" data-a="xview" data-g="${i}">Посмотреть</button></div>`}
  if(x.gift)return `<div class="gsv" data-k="${x.id}a">${me?'Вы отправили подарок':esc(nm(x.from))+' отправил(а) вам подарок'} стоимостью ${x.price||'—'} звёзд</div><div class="gcard" data-k="${x.id}b">${gart(x.gift)}<div class="gfrom">Подарок от ${pav(PEERS[x.from],'xs')}${esc(nm(x.from))}</div>${x.c?`<div class="gcm">${esc(x.c)}</div>`:''}<button class="gbtn" data-a="gview" data-g="${i}">Посмотреть</button></div>`;
- return `<div class="b ${me}" data-k="${x.id}" data-who="${esc(x.from===U.uid?S.me.name:nm(x.from))}" data-txt="${esc(x.t)}">${x.fwd?`<small class="fwd">Переслано из ${esc(x.fwd)}</small>`:''}${quote(x.r)}${pimg(x)}${esc(x.t==='Фото'&&x.img?'':x.t)}<span class="tm">${hm(x.ts)}${me?ticks(i):''}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
+ return `<div class="b ${me}" data-k="${x.id}" data-uid="${x.from}" data-who="${esc(x.from===U.uid?S.me.name:nm(x.from))}" data-txt="${esc(x.t)}">${x.fwd?`<small class="fwd">Переслано из ${esc(x.fwd)}</small>`:''}${quote(x.r)}${pimg(x)}${esc(x.t==='Фото'&&x.img?'':x.t)}<span class="tm">${hm(x.ts)}${me?ticks(i):''}</span></div>`}).join(''):'<p class="mut" style="margin:auto">Напиши первым</p>';
 let GS=null;
 function gsheetInner(o){
  const prn=gprice(o),pr=prn||'—',dt=o.ts?new Date(o.ts).toLocaleDateString('ru-RU',{day:'numeric',month:'short',year:'numeric'}).replace(/\s?г\.?$/,'')+' в '+hm(o.ts):'—';
@@ -871,14 +881,14 @@ function render(){
  if(!S.me){A.innerHTML=reg();$('#n').oninput=chk;$('#nm').oninput=chk;return}
  let h,tabs=true;const s=V.sub;
  if(s){tabs=false;const [k,a]=s.split(':');
-  h=({cm,snowset,chat,chatset,priv,gifts,stars,ton,edit,story,user:userProfile,vstory,newch,ch:channel,chinfo,chsubs,chadm,chedit,topup,shop}[k]||ton)(a);
+  h=({grp,cm,snowset,chat,chatset,priv,gifts,stars,ton,edit,story,user:userProfile,vstory,newch,ch:channel,chinfo,chsubs,chadm,chedit,topup,shop}[k]||ton)(a);
  }else h={chats:chatList,contacts:search,profile:profile,settings:settings}[V.tab]();
  const out=h+(tabs?`<div class="tabs">${[['chats','Чаты'],['contacts','Контакты'],['settings','Настройки'],['profile','Профиль']].map(t=>`<button class="${V.tab===t[0]?'on':''}" data-a="tab" data-g="${t[0]}">${t[0]==='profile'?av('mini'):I(t[0])}<span>${t[1]}</span></button>`).join('')}</div>`:'');if(soft)morph(A,out);else A.innerHTML=out;
  if(!soft&&st){const n=$('#app .sc');if(n)n.scrollTop=st}
  const ms=$('#ms');if(!soft&&ms)ms.scrollTop=ms.scrollHeight;
  const fz=$('#fs');if(fz)fz.oninput=()=>{S.size=+fz.value;save();theme()};
  const zm=$('#zm');if(zm)zm.oninput=()=>{S.zoom=zm.value/100;save();theme()};
- const mi=$('#mi');if(mi)mi.onkeydown=e=>{if(e.key==='Enter')act(V.sub.startsWith('ch:')?'post':'send',V.sub.split(':')[1])};
+ const mi=$('#mi');if(mi)mi.onkeydown=e=>{if(e.key==='Enter')act(V.sub.startsWith('ch:')?'post':V.sub.startsWith('grp:')?'gmsg':'send',V.sub.split(':')[1])};
  const q=$('#q');if(q)q.oninput=()=>{clearTimeout(tm);const r=$('#res');
   if(!q.value.trim()){r.className='mut';r.textContent='Введи номер, например 1234, или юзернейм';return}
   r.className='mut';r.textContent='Ищу…';
@@ -970,7 +980,7 @@ function patchKids(o,n){const keys=new Map();o.childNodes.forEach(c=>{const k=nk
  let cur=o.firstChild;
  [...n.childNodes].forEach(nc=>{const k=nkey(nc);let m=k?keys.get(k):cur&&same(cur,nc)?cur:null;
   if(m&&!same(m,nc))m=null;
-  if(!m){o.insertBefore(nc,cur);return}
+  if(!m){const fresh=!cur&&k&&o.classList.contains('msgs')&&o.childElementCount;o.insertBefore(nc,cur);if(fresh)nc.animate([{opacity:0,transform:'translateY(14px) scale(.94)'},{opacity:1,transform:'none'}],{duration:260,easing:'ease-out'});return}
   if(m===cur)cur=cur.nextSibling;else o.insertBefore(m,cur);
   patch(m,nc)});
  while(cur){const x=cur.nextSibling;o.removeChild(cur);cur=x}}
@@ -1064,7 +1074,13 @@ function closeZoom(fromBack){const z=document.querySelector('.zoom');if(!z)retur
 addEventListener('popstate',()=>closeZoom(true));
 document.addEventListener('click',e=>{const i=e.target.closest('img.pimg');if(!i)return;e.stopPropagation();const z=document.createElement('div');z.className='zoom';const c=new Image();c.src=i.src;
  const x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','Закрыть');z.append(c,x);z.onclick=ev=>{ev.stopPropagation();closeZoom()};
- let y=null;z.ontouchstart=ev=>{y=ev.touches.length===1?ev.touches[0].clientY:null};z.ontouchmove=ev=>{if(y!==null)c.style.transform=`translateY(${ev.touches[0].clientY-y}px)`};z.ontouchend=ev=>{if(y===null)return;if(Math.abs(ev.changedTouches[0].clientY-y)>80){ev.preventDefault();closeZoom()}else c.style.transform='';y=null};
+ let k=1,tx=0,ty=0,st=null,tap=0;const draw=()=>c.style.transform=`translate(${tx}px,${ty}px) scale(${k})`,dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ z.onclick=ev=>{ev.stopPropagation();if(ev.target===x||(k===1&&ev.target===z))closeZoom()};
+ z.ontouchstart=ev=>{if(ev.target===x)return;const t=ev.touches;st=t.length>1?{d:dist(t),k}:{x:t[0].clientX-tx,y:t[0].clientY-ty,y0:t[0].clientY,one:1}};
+ z.ontouchmove=ev=>{if(!st)return;const t=ev.touches;if(t.length>1&&st.d)k=Math.max(1,Math.min(5,st.k*dist(t)/st.d));else if(st.one){ty=t[0].clientY-st.y;tx=k>1?t[0].clientX-st.x:0}draw()};
+ z.ontouchend=ev=>{if(!st||ev.touches.length){if(ev.touches.length===1){const t=ev.touches[0];st={x:t.clientX-tx,y:t.clientY-ty,y0:t.clientY}}return}const moved=st.one?Math.abs(ev.changedTouches[0].clientY-st.y0):99;
+  if(k===1&&st.one&&moved>90){ev.preventDefault();closeZoom();return}
+  if(st.one&&moved<8){if(Date.now()-tap<300){k=k>1?1:2.5;tx=ty=0}tap=Date.now()}if(k===1)tx=ty=0;st=null;draw()};
  history.pushState({zoom:1},'');document.body.append(z)},true);
 document.addEventListener('click',e=>{const q=e.target.closest('.qt');if(q)window.lastQuote=q},true);
 const pref=g=>{const[c,p]=g.split(':');return doc(fs,'channels',c,'posts',p)};
@@ -1078,7 +1094,7 @@ async function cmsend(g){const i=$('#cmi'),t=i?.value.trim();if(!t)return;i.valu
 let CML=[],CMK='';
 const curPost=g=>{const[c,p]=g.split(':');return PO.find(q=>q.id===p)};
 function cm(){const g=CMK,[c,p]=g.split(':'),x=PO.find(q=>q.id===p);
- return `<div class="hd chd"><button class="rb" data-a="back">${I('back')}</button><div class="cpill">${cav(CHN[c]||{},'sm')}<span><span class="ht">Комментарии</span></span></div><span class="rb ghostrb"></span></div><div class="msgs" id="ms">${x?postCard(c,x,false):''}<div id="cml" data-k="cml">${CML.map((m,i)=>`<div class="cmrow" data-k="c${i}">${pav(PEERS[m.from]||{name:'?'},'sm')}<div class="b"><b class="pch">${esc(PEERS[m.from]?.name||'?')}</b>${esc(m.t)}<span class="tm">${hm(m.ts)}</span></div></div>`).join('')||'<div class="gsv">Комментариев пока нет…</div>'}</div></div><div class="compose cpost">${pav(S.me,'sm')}<input id="cmi" placeholder="Комментарий" maxlength="500" autocomplete="off"><button class="sendb" data-a="cmsend" data-g="${g}">${I('send')}</button></div>`}
+ return `<div class="hd chd"><button class="rb" data-a="back">${I('back')}</button><div class="cpill">${cav(CHN[c]||{},'sm')}<span><span class="ht">Комментарии</span></span></div><span class="rb ghostrb"></span></div><div class="msgs" id="ms">${x?postCard(c,x,false):''}<div id="cml" data-k="cml">${CML.map(bubble).join('')||'<div class="gsv">Комментариев пока нет…</div>'}</div></div><div class="compose cpost">${pav(S.me,'sm')}<input id="cmi" placeholder="Комментарий" maxlength="500" autocomplete="off"><button class="sendb" data-a="cmsend" data-g="${g}">${I('send')}</button></div>`}
 function comments(g){const[c,p]=g.split(':');CMU&&CMU();CML=[];CMK=g;V.sub='cm:'+g;anim='push';render();
  CMU=onSnapshot(query(collection(fs,'channels',c,'posts',p,'comments'),orderBy('ts'),limitToLast(100)),async s=>{const l=s.docs.map(x=>{const v=x.data({serverTimestamps:'estimate'});return{...v,ts:tms(v.ts)}});await Promise.all(l.map(m=>getPeer(m.from).catch(()=>{})));if(CMK!==g)return;CML=l;if(V.sub==='cm:'+g)render()},()=>toast('Нет доступа. Проверьте правила'))}
 const EMO=['❤️','👍','👎','🔥','🥰','👏','😁'],BIG=[...'👍👎🔥🥰👏😁🤔🤯😱🤬😢🎉🤩🤮💩🙏👌🤡🥱🥴😍🐳🌚🌭💯🤣⚡🍌🏆💔🤨😐🍓🍾💋😈😴😭🤓👻👀🎃🙈😇😨🤝🤗🎅🎄🆒💘🙉🦄😘💊🙊😎👾🤷😡'].filter(c=>c.trim()&&c!=='\uFE0F');
@@ -1087,7 +1103,7 @@ function pmenu(g){const[c]=g.split(':'),x=curPost(g),own=CHN[c]?.owner===U.uid;i
  overlay(`<div class="rbar2">${EMO.map(r=>`<button data-a="react" data-g="${g}:${r}">${r}</button>`).join('')}<button class="more" data-a="rxmore" data-g="${g}">⌄</button></div><div class="pmenu">${own?it('preply','Ответить','M9 7L4 12l5 5M4 12h10a6 6 0 016 6'):''}${x.t?it('pcopy','Копировать','M9 9h11v12H9zM5 15V3h11'):''}${it('pfwd','Переслать','M15 7l5 5-5 5M20 12H10a6 6 0 00-6 6')}${own?it('ppin',CHN[c].pin?.id===x.id?'Открепить':'Закрепить','M9 3h6l-1 6 4 4H6l4-4zM12 13v8')+it('pdel','Удалить','M5 7h14M9 7V4h6v3M7 7l1 14h8l1-14'):''}</div>`);
  [...document.querySelectorAll('.ov .sh')].pop()?.classList.add('clear')}
 let FWD=null;
-async function fwdPick(g){const[c]=g.split(':'),x=curPost(g);if(!x)return;FWD={t:x.t||'',img:x.img||'',fwd:x.fwd||CHN[c].name};
+async function fwdPick(g,src){if(src)FWD=src;else{const x=curPost(g);if(!x)return;FWD={t:x.t||'',img:x.img||'',fwd:x.fwd||CHN[g.split(':')[0]].name}}
  const ids=[...new Set(S.cl.map(q=>q.peer))];await Promise.all(ids.map(u=>getPeer(u).catch(()=>{})));
  let chs=[];try{chs=(await getDocs(query(collection(fs,'channels'),where('owner','==',U.uid)))).docs.map(d=>({id:d.id,...d.data()}))}catch(e){}
  overlay('<h3>Переслать</h3>'+chs.map(d=>`<button class="li" data-a="fwdto" data-g="ch:${d.id}">${cav(d)}<div class="tx"><b>${esc(d.name)}</b></div></button>`).join('')+ids.filter(u=>PEERS[u]&&u!==U.uid).map(u=>`<button class="li" data-a="fwdto" data-g="u:${u}">${pav(PEERS[u])}<div class="tx"><b>${esc(PEERS[u].name)}</b></div></button>`).join('')+`<button class="li" data-a="fwdto" data-g="u:${U.uid}"><div class="tx"><b>Избранное</b></div></button>`)}
@@ -1099,11 +1115,39 @@ function goPost(id){const el=document.querySelector(`#ms [data-k="${CSS.escape(i
 const fin=document.createElement('input');fin.type='file';fin.accept='image/*';fin.hidden=true;document.body.append(fin);
 async function shrink(f){const u=URL.createObjectURL(f),im=new Image();im.src=u;await im.decode();let side=1280,q=.82,out;
  do{const k=Math.min(1,side/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);out=c.toDataURL('image/jpeg',q);side*=.8;q-=.06}while(out.length>600000&&side>300);URL.revokeObjectURL(u);return out}
-fin.onchange=async()=>{const f=fin.files[0],to=V.sub||'';fin.value='';if(!f||!/^(chat|ch):/.test(to))return;const i=$('#mi'),cap=i?.value.trim()||'',id=to.slice(to.indexOf(':')+1);
+fin.onchange=async()=>{const f=fin.files[0],to=V.sub||'';fin.value='';if(!f||!/^(chat|ch|grp):/.test(to))return;const i=$('#mi'),cap=i?.value.trim()||'',id=to.slice(to.indexOf(':')+1);
  try{if(to.startsWith('chat:')&&PEERS[id]?.blocked?.includes(U.uid)){toast('Пользователь ограничил сообщения');return}toast('Отправка фото…');const img=await shrink(f);jump();if(i)i.value='';
-  if(to.startsWith('ch:'))await addDoc(collection(fs,'channels',id,'posts'),{t:cap,img,from:U.uid,ts:serverTimestamp(),silent:!!S.silent});else await sendMsg(id,cap||'Фото',{img})}catch(e){toast('Не удалось отправить фото')}};
+  if(to.startsWith('grp:'))await sendGrp({t:cap,img});else if(to.startsWith('ch:'))await addDoc(collection(fs,'channels',id,'posts'),{t:cap,img,from:U.uid,ts:serverTimestamp(),silent:!!S.silent});else await sendMsg(id,cap||'Фото',{img})}catch(e){toast('Не удалось отправить фото')}};
 function jump(){[80,450,1200].forEach(d=>setTimeout(()=>{const m=$('#ms');if(m)m.scrollTo({top:m.scrollHeight,behavior:'smooth'})},d))}
+
+let GM=[],GU=null,GCOUNT=null,RET=null;
+const who=(u,m)=>`<button class="sav" data-a="user" data-g="${u}">${pav(PEERS[u]||{name:'?'},'sm')}</button>`;
+const bubble=(m,i)=>{const me=m.from===U.uid,name=me?S.me.name:PEERS[m.from]?.name||'?',k=m.id||'c'+i;
+ return `<div class="gmrow ${me?'mine':''}" data-k="r${k}">${me?'':who(m.from)}<div class="b ${me?'me':''}" data-k="${k}" data-uid="${m.from}" data-who="${esc(name)}" data-txt="${esc(m.t||'Фото')}">${me?'':`<b class="pch" data-a="user" data-g="${m.from}">${esc(name)}</b>`}${quote(m.r)}${pimg(m)}${esc(m.t)}<span class="tm">${hm(m.ts)}</span></div></div>`};
+const gmsgs=()=>GM.map(bubble).join('')||'<div class="gsv">Сообщений пока нет…</div>';
+const gsub=()=>GCOUNT==null?'группа':pl(GCOUNT,['участник','участника','участников']);
+function grp(){return `<div class="hd chd"><button class="rb" data-a="back">${I('back')}</button><button class="cpill" data-a="gmembers"><div class="av sm gico">N</div><span><span class="ht">Продажа NFT</span><small>${gsub()}</small></span></button><span class="rb ghostrb"></span></div><div class="msgs" id="ms">${gmsgs()}</div><div class="compose cpost"><button class="att" data-a="photo">${I('clip')}</button><input id="mi" placeholder="Сообщение" autocomplete="off"><button class="sendb" data-a="gmsg" data-g="nft">${I('send')}</button></div>`}
+const gcol=()=>collection(fs,'groups','nft','messages');
+function openGrp(){V.sub='grp:nft';anim='push';render();jump();
+ getCountFromServer(collection(fs,'users')).then(c=>{GCOUNT=c.data().count;if(V.sub==='grp:nft')render()}).catch(()=>{});
+ GU&&GU();GU=onSnapshot(query(gcol(),orderBy('ts'),limitToLast(80)),async s=>{const l=s.docs.map(x=>{const v=x.data({serverTimestamps:'estimate'});return{...v,id:x.id,ts:tms(v.ts)}});await Promise.all([...new Set(l.map(m=>m.from))].map(u=>getPeer(u).catch(()=>{})));
+  const first=!GM.length;GM=l;const m=$('#ms');if(m&&V.sub==='grp:nft'){const end=m.scrollHeight-m.scrollTop-m.clientHeight<140;morph(m,gmsgs());if(end||first)m.scrollTop=m.scrollHeight}},()=>toast('Нет доступа к группе: обновите правила Firebase'))}
+const sendGrp=x=>addDoc(gcol(),{...x,from:U.uid,ts:serverTimestamp()}).catch(()=>toast('Не отправлено: обновите правила Firebase'));
+async function gMembers(){try{const l=(await getDocs(query(collection(fs,'users'),limitToLast(100),orderBy('number')))).docs.map(d=>({uid:d.id,...d.data()}));
+ overlay('<h3>Участники</h3>'+l.map(p=>`<button class="li" data-a="user" data-g="${p.uid}">${pav(p)}<div class="tx"><b>${esc(p.name)}</b></div></button>`).join(''))}catch(e){toast('Не удалось загрузить участников')}}
+const groupRow=()=>`<button class="grow" data-k="grp" data-a="grpopen"><div class="av gico">N</div><span><b>Продажа NFT 📌</b><small>Общая группа Numa</small></span></button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('.msgs .b[data-txt]');if(!b||e.target.closest('[data-a],.qt,img'))return;if(!/^(chat|grp|cm):/.test(V.sub||''))return;
+ const uid=b.dataset.uid,t=b.dataset.txt,n=b.dataset.who,id=b.dataset.k,m=document.createElement('div');
+ const items=[];if(!V.sub.startsWith('cm:'))items.push(['Ответить',()=>setReply({n,t:t.slice(0,100),id,sub:V.sub})]);
+ items.push(['Копировать',()=>copy(t)]);if(V.sub.startsWith('chat:'))items.push(['Переслать',()=>{const x=MSG.find(q=>q.id===id);if(x)fwdPick(null,{t:x.t==='Фото'&&x.img?'':x.t||'',img:x.img||'',fwd:x.fwd||n})}]);
+ if(uid&&uid!==U.uid)items.push(['Открыть профиль',()=>act('user',uid)]);
+ popMenu(b,items.map(([t,f])=>[t,'M6 11h12v2H6z',f]))});
 async function act(a,g){
+ if(a==='grpopen'){openGrp();return}
+ if(a==='gmembers'){await gMembers();return}
+ if(a==='gmsg'){const i=$('#mi'),t=i&&i.value.trim();if(!t)return;i.value='';const r=takeReply();jump();sendGrp({t,...(r?{r}:{})});return}
+ if(a==='user'&&/^(chat|grp|cm):/.test(V.sub||''))RET=V.sub;
+ if(a==='back'&&V.sub?.startsWith('user:')&&RET){V.sub=RET;RET=null;anim='back';document.querySelectorAll('.ov').forEach(o=>o.remove());render();return}
  if((a==='send'||a==='post')&&$('#mi')?.value.trim())jump();
  if(a==='photo'){fin.click();return}
  if(a==='back'&&V.sub?.startsWith('cm:')){CMK='';CMU&&CMU();CMU=null;V.sub='ch:'+V.sub.split(':')[1];anim='back';render();return}
