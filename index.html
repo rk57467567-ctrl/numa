@@ -602,12 +602,10 @@ const sheetBody=h=>{const e=$('.ov .sh');if(e){e.innerHTML=h;e.scrollTop=0;play(
 const upIntro=()=>`<div class="nhd" style="background:${bgc({b:4})}">${pat({p:0})}${nart({g:GS?.n,m:0},1)}<h3>Улучшение подарка</h3><p>Подарок станет уникальным коллекционным.</p></div><p class="sb">Уникальный номер, модель, фон и узор.</p><button class="btn" data-a="upgo">Улучшить за <i class="st"></i> 25</button><button class="btn ghost" data-a="gclose">Отмена</button>`;
 let UPB=false;
 async function upgrade(){if(UPB||!GS)return;if(S.stars<25){toast('Не хватает звёзд');return}UPB=true;const o=GS;
- const x={g:o.n,m:roll(NM),b:roll(NB),p:roll(NP)},op={k:'out',n:25,t:'Улучшение подарка',w:'',ts:Date.now()};
- const tx=runTransaction(fs,async t=>{const c=doc(fs,'counters',LIM[o.n].k),g=doc(fs,'users',U.uid,'gifts',o.id),u=doc(fs,'users',U.uid);
-   const cs=await t.get(c),gs=await t.get(g),us=await t.get(u);if(!gs.exists()||gs.data().nft||(us.data().stars??S.stars)<25)throw Error('no');
-   x.no=gs.data().no;const fresh=!x.no;if(fresh){x.no=(cs.exists()?cs.data().n:0)+1;t.set(c,{n:x.no})}t.update(g,{nft:x,...(fresh?{no:x.no}:{})});t.update(u,{stars:(us.data().stars??S.stars)-25,ops:[...(us.data().ops||[]),op].slice(-60)})}).then(()=>true,()=>false);const an=spin(x);
- if(!await tx){UPB=false;toast('Не удалось улучшить. Проверьте правила Firestore');if(GS===o)sheetBody(upIntro());return}
- S.stars-=25;S.me.stars=S.stars;S.me.ops=[...(S.me.ops||[]),op].slice(-60);cacheMe();o.nft=x;o.no=x.no;
+ const b=$('.ov .btn');if(b)b.textContent='Улучшаем…';let x;
+ try{x=(await api('upgrade',{gift:o.id})).nft}catch(e){UPB=false;toast(e.message);if(GS===o)sheetBody(upIntro());return}
+ const an=spin(x);
+ o.nft=x;o.no=x.no;
  await an;
  UPB=false;if(GS===o&&$('#stage')){sheetBody(nsheet(o));$('.ov .nhd')?.classList.add('won');confetti()}}
 
@@ -980,16 +978,12 @@ function shop(to){if(Date.now()-SOLDAT>5000){SOLDAT=Date.now();Promise.all(Objec
 function pick(g){const [i,to]=g.split(':');PICK=+i;const gi=GIFTS[PICK];overlay(`${gart(gi[0])}<h3>${LIM[gi[0]]?tt(gi[0]):gi[0]}</h3><input class="inp" id="gc" maxlength="120" placeholder="Подпись (необязательно)"><button class="btn" data-a="buyok" data-g="${to}">Купить за <i class="st"></i> ${gi[1]}</button>`)}
 function confetti(){const c=document.createElement('div');c.className='cfb';c.innerHTML=Array.from({length:90},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360|0},90%,60%);--x:${Math.random()*120-60|0}px;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3000)}
 async function buy(to){if(BUSY)return;const gi=GIFTS[PICK],cm=$('#gc').value.trim();if(S.stars<gi[1]){toast('Не хватает звёзд');return}BUSY=true;
- try{let no=Math.floor(Math.random()*9000)+1000;
-  if(LIM[gi[0]]){const L=LIM[gi[0]],b=$('.ov .btn');if(b)b.textContent='Покупаем…';
-   await runTransaction(fs,async t=>{const c=doc(fs,'counters',L.k),x=await t.get(c);no=(x.exists()?x.data().n:0)+1;if(no>L.max)throw Error('end');t.set(c,{n:no})});SOLD[gi[0]]=no}
-  const p=to===U.uid?S.me:await getPeer(to);document.querySelectorAll('.ov').forEach(o=>o.remove());
-  Promise.all([setStars(S.stars-gi[1],{k:'out',n:gi[1],t:'Подарок «'+gi[0]+'»',w:p.name,ts:Date.now()},{rg:rst(S.me).rg+gi[1]}),
-   addDoc(collection(fs,'users',to,'gifts'),{n:gi[0],id:no,no,from:U.uid,ts:Date.now(),c:cm,p:gi[1]}),
-   to===U.uid?null:sendMsg(to,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm,no})]).catch(()=>toast('Не удалось отправить подарок'));
+ try{const b=$('.ov .btn');if(b)b.textContent='Покупаем…';
+  const p=to===U.uid?S.me:await getPeer(to),{no}=await api('buy',{name:gi[0],to,comment:cm});if(LIM[gi[0]])SOLD[gi[0]]=no;document.querySelectorAll('.ov').forEach(o=>o.remove());
+  if(to!==U.uid)sendMsg(to,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm,no}).catch(()=>{});
   if(to===U.uid){V.tab='profile';V.ptab='gifts';V.sub=null}else{watchPeer(to);listen(to);V.sub='chat:'+to}
   anim='push';render();confetti()}
- catch(e){toast(e.message==='end'?'Этот подарок распродан':'Не удалось купить')}finally{BUSY=false}}
+ catch(e){toast(e.message)}finally{BUSY=false}}
 document.addEventListener('scroll',e=>{const c=e.target;if(c.classList?.contains('sc'))$('.fab')?.classList.toggle('show',c.scrollTop>160)},true);
 
 const SCAL='M'+Array.from({length:20},(_,i)=>{const a=i*Math.PI/10,r=i%2?9.7:11.4;return (12+r*Math.cos(a)).toFixed(1)+' '+(12+r*Math.sin(a)).toFixed(1)}).join('L')+'Z';
@@ -1018,7 +1012,7 @@ document.addEventListener('visibilitychange',()=>beat(!document.hidden));
 const TICK=n=>`<svg class="tk" viewBox="0 0 20 12"><path d="${n?'M1 6.5l3.500 3.500L12 2M9 9.500l.5.500L17 2':'M5 6.500L8.500 10 16 2'}"/></svg>`;
 const ticks=i=>{const to=(V.sub||'').split(':')[1];const pu=to===U.uid?0:(S.cl.find(c=>c.peer===to)?.pu||0);return TICK(MSG.slice(i).filter(m=>m.from===U.uid).length>pu)};
 let FIXING=false;
-async function fixNo(){if(FIXING)return;FIXING=true;try{for(const g of S.gifts.filter(g=>LIM[g.n]&&!g.no).sort((a,b)=>a.ts-b.ts)){await runTransaction(fs,async t=>{const c=doc(fs,'counters',LIM[g.n].k),r=doc(fs,'users',U.uid,'gifts',g._id),cs=await t.get(c),gs=await t.get(r);if(!gs.exists()||gs.data().no)return;const n=(cs.exists()?cs.data().n:0)+1;t.set(c,{n});t.update(r,{no:n})})}}catch(e){}finally{FIXING=false}}
+async function fixNo(){}
 function admPanel(){overlay(`<h3>Админ панель</h3><input class="inp" id="au" placeholder="Номер, @юзернейм или @канал"><div class="lbl">Галочка</div><div class="bpick">${Object.entries(BDG).map(([k,b])=>`<button class="chip" data-a="admbadge" data-g="${k}">${bdg({badge:k})} ${b[0]}</button>`).join('')}<button class="chip" data-a="admbadge" data-g="">Снять все</button></div><div class="lbl">Звёзды</div><input class="inp" id="as" type="number" placeholder="Сколько выдать"><button class="btn" data-a="admstars">Выдать звёзды</button><button class="btn ghost" data-a="reports">Жалобы</button><button class="btn danger" data-a="rsask">Сбросить всех Пепе</button>`)}
 async function admDo(kind,g){const r=await db.find($('#au').value);if(!r){toast('Не найден');return}
  const ref=r.channel?doc(fs,'channels',r.id):doc(fs,'users',r.uid);
@@ -1063,14 +1057,10 @@ let XID=null;
 async function xferPick(id){XID=id;const ids=[...new Set(S.cl.map(c=>c.peer))].filter(u=>u!==U.uid);await Promise.all(ids.map(u=>getPeer(u).catch(()=>{})));
  overlay(`<h3>Передать подарок</h3><p class="sb">Стоимость передачи: <i class="st"></i> ${XFEE}</p><input class="inp" id="xq" placeholder="Номер или @юзернейм"><button class="btn" data-a="xfind">Найти</button><div class="lbl">Контакты</div>${ids.filter(u=>PEERS[u]).map(u=>`<button class="li" data-a="xpick" data-g="${u}">${pav(PEERS[u])}<div class="tx"><b>${esc(PEERS[u].name)}</b></div></button>`).join('')||'<p class="mut">Пока никого нет</p>'}`)}
 function xferAsk(p){overlay(`<h3>Передать подарок?</h3><p class="sb">Получатель: ${esc(p.name)}</p><button class="btn" data-a="xok" data-g="${p.uid}">Передать за <i class="st"></i> ${XFEE}</button><button class="btn ghost" data-a="gclose">Отмена</button>`)}
-async function xferDo(to){const id=XID;if(BUSY||!id||to===U.uid)return;BUSY=true;const op={k:'out',n:XFEE,t:'Передача подарка',w:PEERS[to]?.name||'',ts:Date.now()};
- try{await runTransaction(fs,async t=>{const mine=doc(fs,'users',U.uid,'gifts',id),me=doc(fs,'users',U.uid),g=await t.get(mine),u=await t.get(me),d=g.data(),st=u.data().stars??0;
-   if(!d?.nft)throw 'gift';if(st<XFEE)throw 'stars';
-   t.set(doc(fs,'users',to,'gifts',id),{n:d.n,nft:d.nft,no:d.no||d.nft.no,id:d.no||d.nft.no,from:U.uid,ts:Date.now(),c:'',p:d.p||0});t.delete(mine);
-   t.update(me,{stars:st-XFEE,ops:[...(u.data().ops||[]),op].slice(-60),...(u.data().worn?.id===id?{worn:null}:{})})});
-  S.stars-=XFEE;S.me.stars=S.stars;if(S.me.worn?.id===id)S.me.worn=null;cacheMe();document.querySelectorAll('.ov').forEach(o=>o.remove());await act('open',to);render();confetti();
-  const g=S.gifts.find(q=>q._id===id)||GS;if(g?.nft)sendMsg(to,'Передан подарок',{xfer:{...g.nft,no:g.no||g.nft.no}}).catch(()=>{});setPins((S.me.pins||[]).filter(p=>p.id!==id))}
- catch(e){toast(e==='stars'?'Не хватает звёзд':'Не удалось передать. Проверьте правила')}finally{BUSY=false}}
+async function xferDo(to){const id=XID;if(BUSY||!id||to===U.uid)return;BUSY=true;
+ try{const r=await api('xfer',{gift:id,to});if(S.me.worn?.id===id)S.me.worn=null;S.me.pins=(S.me.pins||[]).filter(p=>p.id!==id);cacheMe();document.querySelectorAll('.ov').forEach(o=>o.remove());
+  sendMsg(to,'Передан подарок',{xfer:{...r.nft,no:r.no}}).catch(()=>{});await act('open',to);render();confetti()}
+ catch(e){toast(e.message)}finally{BUSY=false}}
 const blocked=id=>(S.me.blocked||[]).includes(id);
 function cmenu(id){overlay(`<button class="btn ghost" data-a="sub" data-g="shop:${id}">Отправить подарок</button><button class="btn ghost" data-a="repask" data-g="${id}">Пожаловаться</button><button class="btn danger" data-a="block" data-g="${id}">${blocked(id)?'Разблокировать':'Заблокировать'}</button>`)}
 function repAsk(id){overlay('<h3>Причина жалобы</h3>'+['Спам','Мошенничество','Оскорбления','Другое'].map(r=>`<button class="btn ghost" data-a="rep" data-g="${id}:${r}">${r}</button>`).join(''))}
@@ -1225,9 +1215,8 @@ const offRef=id=>doc(fs,'offers',id);
 function watchOffers(){const id=U&&S.me?U.uid:null;if(id===OFFU)return;OFFS.forEach(f=>f());OFFS=[];OFFU=id;Object.keys(OFF).forEach(k=>delete OFF[k]);if(!id)return;
  ['from','to'].forEach(k=>OFFS.push(onSnapshot(query(collection(fs,'offers'),where(k,'==',id)),s=>{s.docs.forEach(d=>OFF[d.id]={...d.data(),id:d.id});sweep();refreshChat()},()=>{})));setTimeout(hashNft,500)}
 function refreshChat(){const m=$('#ms');if(m&&(V.sub||'').startsWith('chat:'))morph(m,msgsHtml())}
-function sweep(){Object.values(OFF).forEach(async o=>{if(o.from!==U.uid||OFBUSY.has(o.id)||!(o.status==='declined'||(o.status==='open'&&Date.now()>o.exp+5000)))return;OFBUSY.add(o.id);
- try{await runTransaction(fs,async t=>{const u=doc(fs,'users',U.uid),x=await t.get(offRef(o.id)),me=await t.get(u),d=x.data();if(!d||d.status==='refunded'||d.status==='accepted')return;
-   t.update(offRef(o.id),{status:'refunded'});t.update(u,{stars:(me.data().stars||0)+d.price,ops:[...(me.data().ops||[]),{k:'in',n:d.price,t:'Возврат за сделку',w:'',ts:Date.now()}].slice(-60)})});o.status='refunded';refreshChat()}catch(e){}finally{OFBUSY.delete(o.id)}})}
+function sweep(){Object.values(OFF).forEach(async o=>{if(o.from!==U.uid||OFBUSY.has(o.id)||o.status!=='open'||!(Date.now()>o.exp+5000))return;OFBUSY.add(o.id);
+ try{await api('refund',{id:o.id});o.status='refunded';refreshChat()}catch(e){}finally{setTimeout(()=>OFBUSY.delete(o.id),60000)}})}
 setInterval(()=>{watchOffers();if(OFFU){sweep();refreshChat()}},5000);
 const left=ms=>`${Math.floor(ms/36e5)} ч. ${Math.floor(ms/6e4)%60} м.`;
 function offCard(x){const f=x.offer,o=OFF[f.id],me=x.from===U.uid,other=PEERS[(V.sub||'').split(':')[1]]?.name||'',ttl=`${tt(f.nft.g)} #${f.nft.no}`,st=o?.status||'open',rest=f.exp-Date.now();
@@ -1239,16 +1228,16 @@ function nmore(){const o=GS,uid=o.mode==='recv'?U.uid:o.ouid,gid=o.mode==='recv'
 function ofForm(){const d=DEAL;window.ofp=d.price||'';window.ofh=d.hours;overlay(`<h3>Предложение о покупке</h3><div class="lbl">Цена в звёздах</div><input class="inp" id="ofp" type="number" min="1" inputmode="numeric" value="${d.price||''}" placeholder="1"><p class="mut">Укажите, сколько звёзд Вы хотите предложить за ${tt(d.nft.g)} #${d.nft.no}. У Вас <i class="st"></i>${S.stars}.</p><div class="lbl">Срок действия</div><select class="inp" id="ofh">${[6,24,48,72].map(h=>`<option value="${h}" ${h===d.hours?'selected':''}>${h} ${h%10===4?'часа':'часов'}</option>`).join('')}</select><p class="mut">По истечении этого срока звёзды будут возвращены Вам.</p><button class="btn" data-a="ofask">Предложить</button>`)}
 function ofConfirm2(){const d=DEAL,p=Math.floor(d.price),h=d.hours;if(!(p>0)){toast('Укажите цену');ofForm();return}if(p>S.stars){toast('Не хватает звёзд');ofForm();return}
  overlay(`<h3>Подтвердить условия</h3><p>Вы точно хотите предложить ${esc(d.owner)} <i class="st"></i>${p} за ${tt(d.nft.g)} #${d.nft.no}?</p><div class="grp"><div class="sr"><span class="sl">Предложение</span><span class="sv"><i class="st"></i>${p}</span></div><div class="sr"><span class="sl">Срок</span><span class="sv">${h} ${h%10===4?'часа':'часов'}</span></div></div><div class="ofb"><button class="btn ghost" data-a="gclose">Отмена</button><button class="btn" data-a="ofpay">Заплатить <i class="st"></i>${p}</button></div>`)}
-async function ofPay(){const d=DEAL;if(!d||OFBUSY.has('pay'))return;OFBUSY.add('pay');const ref=doc(collection(fs,'offers')),exp=Date.now()+d.hours*36e5,op={k:'out',n:d.price,t:'Предложение о покупке',w:d.owner||'',ts:Date.now()};
- try{await runTransaction(fs,async t=>{const u=doc(fs,'users',U.uid),me=await t.get(u),st=me.data().stars||0;if(st<d.price)throw Error('stars');t.set(ref,{from:U.uid,to:d.to,gid:d.gid,price:d.price,exp,status:'open',ts:Date.now()});t.update(u,{stars:st-d.price,ops:[...(me.data().ops||[]),op].slice(-60)})});
-  S.stars-=d.price;S.me.stars=S.stars;cacheMe();OFF[ref.id]={id:ref.id,from:U.uid,to:d.to,status:'open',exp,price:d.price};await getPeer(d.to);sendMsg(d.to,'Предложение о покупке',{offer:{id:ref.id,price:d.price,exp,nft:d.nft}}).catch(()=>{});await act('open',d.to);render();jump()}
- catch(e){toast(e.message==='stars'?'Не хватает звёзд':'Не удалось. Обновите правила Firebase')}finally{OFBUSY.delete('pay')}}
+async function ofPay(){const d=DEAL;if(!d||OFBUSY.has('pay'))return;OFBUSY.add('pay');
+ try{const r=await api('offer',{owner:d.to,gift:d.gid,price:d.price,hours:d.hours});OFF[r.id]={id:r.id,from:U.uid,to:d.to,status:'open',exp:r.exp,price:d.price};await getPeer(d.to);sendMsg(d.to,'Предложение о покупке',{offer:{id:r.id,price:d.price,exp:r.exp,nft:r.nft}}).catch(()=>{});await act('open',d.to);render();jump()}
+ catch(e){toast(e.message)}finally{OFBUSY.delete('pay')}}
 async function ofAnswer(id,yes){if(OFBUSY.has(id))return;OFBUSY.add(id);
- try{if(!yes){await updateDoc(offRef(id),{status:'declined'})}else{await runTransaction(fs,async t=>{const x=await t.get(offRef(id)),o=x.data();if(!o||o.status!=='open'||Date.now()>o.exp)throw Error('old');
-    const mine=doc(fs,'users',U.uid,'gifts',o.gid),u=doc(fs,'users',U.uid),g=await t.get(mine),me=await t.get(u),d=g.data();if(!d?.nft)throw Error('gone');const w=me.data();
-    t.set(doc(fs,'users',o.from,'gifts',o.gid),{n:d.n,nft:d.nft,no:d.no||d.nft.no,id:d.no||d.nft.no,from:U.uid,ts:Date.now(),c:'',p:d.p||0});t.delete(mine);t.update(offRef(id),{status:'accepted'});
-    t.update(u,{stars:(w.stars||0)+o.price,ops:[...(w.ops||[]),{k:'in',n:o.price,t:'Продажа по сделке',w:'',ts:Date.now()}].slice(-60),...(w.worn?.id===o.gid?{worn:null}:{}),...(w.pins?.some(p=>p.id===o.gid)?{pins:w.pins.filter(p=>p.id!==o.gid)}:{})});S.stars=(w.stars||0)+o.price;S.me.stars=S.stars;if(w.worn?.id===o.gid)S.me.worn=null;S.me.pins=(S.me.pins||[]).filter(p=>p.id!==o.gid)});cacheMe();confetti();toast('Сделка заключена')}}
- catch(e){toast(e.message==='gone'?'Этого NFT у вас уже нет':e.message==='old'?'Предложение уже не действует':'Не удалось. Обновите правила Firebase')}finally{OFBUSY.delete(id)}}
+ try{await api('answer',{id,yes});if(OFF[id])OFF[id].status=yes?'accepted':'declined';refreshChat();if(yes){confetti();toast('Сделка заключена')}}
+ catch(e){toast(e.message)}finally{OFBUSY.delete(id)}}
+
+async function api(a,data){loadBot();for(let i=0;!BOT&&i<50;i++)await wait(100);if(!BOT)throw Error('Нет связи с сервером');
+ let r;try{r=await fetch(BOT.url+'/api',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await auth.currentUser.getIdToken()},body:JSON.stringify({a,...data})})}catch(e){throw Error('Нет связи с сервером')}
+ const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Ошибка сервера');if(d.stars!=null){S.stars=d.stars;S.me.stars=d.stars;cacheMe()}return d}
 async function act(a,g){
  if(a==='nmore'){nmore();return}
  if(a==='nlink'){copy(nftLink(DEAL.to,DEAL.gid));return}
@@ -1338,7 +1327,7 @@ async function act(a,g){
  else if(a==='ptab'){V.ptab=g}
  else if(a==='delstory'){const x=S.stories[+g];if(x)await deleteDoc(doc(fs,'users',U.uid,'stories',x.id));V.sub=null}
  else if(a==='rmph'){S.me.photo='';cacheMe();await updateDoc(doc(fs,'users',U.uid),{photo:''})}
- else if(a==='buy'){await setStars(S.stars+ +g,{k:'in',n:+g,t:'Пополнение',w:'Демо-пополнение',ts:Date.now()});toast('Баланс пополнен: +'+g+' ★')}
+ else if(a==='buy'){toast('Звёзды покупаются в боте')}
  else if(a==='logout'){await signOut(auth);return}
  else if(a==='pfull'){const h=$('.phead');if(h&&h._to)h._to(h._P()>.5?0:1);return}
  else if(a==='rtinfo'){const m=(V.sub||'').startsWith('user')&&VP?VP.p:S.me;openRating(m,m===S.me);return}
@@ -1375,9 +1364,8 @@ async function act(a,g){
   else if(a==='gback'){const sh=$('.ov .sh');if(sh&&GS)sh.innerHTML=gsheetInner(GS);return}
  else if(a==='gsellok'){const x=S.gifts.find(q=>q._id===g);if(!x||x._sold)return;const pr=gprice(x);
   if(!pr||Date.now()-x.ts>SELL_MS){toast('Срок продажи истёк');return}
-  x._sold=1;const gain=Math.floor(pr*.85),rs=rst(S.me).rs+pr;S.gifts=S.gifts.filter(q=>q._id!==g);
-  Promise.all([deleteDoc(doc(fs,'users',U.uid,'gifts',g)),setStars(S.stars+gain,{k:'in',n:gain,t:'Продажа подарка «'+x.n+'»',w:'',ts:Date.now()},{rs})]).catch(()=>toast('Не удалось сохранить продажу'));
-  const o=document.querySelector('.ov');if(o){o.classList.add('out');setTimeout(()=>o.remove(),210)}
+  x._sold=1;let gain;try{gain=(await api('sell',{gift:g})).gain}catch(e){x._sold=0;toast(e.message);return}S.gifts=S.gifts.filter(q=>q._id!==g);
+   const o=document.querySelector('.ov');if(o){o.classList.add('out');setTimeout(()=>o.remove(),210)}
   toast('Подарок продан: +'+gain+' ★')}
  else if(a==='chmenu'){V.menu=!V.menu}
  else if(a==='cmute'){S.unm=S.unm||[];const k=S.unm.indexOf(g);if(k<0){S.unm.push(g);toast('Звук включён')}else{S.unm.splice(k,1);toast('Звук выключен')}}
@@ -1386,12 +1374,7 @@ async function act(a,g){
  else if(a==='user'){await loadUser(g);V.from=V.sub;V.sub='user:'+g}
  else if(a==='vptab'){VP.pt=g}
  else if(a==='send'){const i=$('#mi'),t=i&&i.value.trim();if(!t)return;i.value='';const r=takeReply();await sendMsg(g,t,r?{r}:undefined);return}
- else if(a==='gift'){const gi=GIFTS[+g],cm=$('#gc').value.trim(),arg=(V.sub||'').split(':')[1],r=await db.find($('#to').value);
-  if(!r||r.channel){toast('Пользователь не найден');return}
-  if(S.stars<gi[1]){toast('Не хватает звёзд');return}
-  await setStars(S.stars-gi[1],{k:'out',n:gi[1],t:'Подарок «'+gi[0]+'»',w:r.name,ts:Date.now()},{rg:rst(S.me).rg+gi[1]});
-  await addDoc(collection(fs,'users',r.uid,'gifts'),{n:gi[0],id:Math.floor(Math.random()*9000)+1000,from:U.uid,ts:Date.now(),c:cm,p:gi[1]});
-  await sendMsg(r.uid,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm});toast('Подарок отправлен');if(arg&&arg===r.uid){V.sub='chat:'+arg;anim='back'}render();return}
+ else if(a==='gift'){return}
  else if(a==='saveprof'){
   const v=id=>$('#'+id).value.trim(),u=v('e-user').replace(/^@/,'').toLowerCase();
   if(!v('e-name')){toast('Введи имя');return}
