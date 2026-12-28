@@ -578,6 +578,38 @@ body,button,input,textarea,select{font-weight:600}
 .sthd{display:flex;justify-content:space-between;align-items:center;padding:10px 4px}
 .sthd button{font-size:22px;width:36px;color:#fff}
 .stimg{flex:1;background:center/contain no-repeat}
+/* шапка с размытием, закреплённые вкладки */
+.hd.chl{position:absolute;left:0;right:0;top:0;z-index:12;background:color-mix(in srgb,var(--card) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.sc.lst{padding-top:calc(60px + env(safe-area-inset-top,0px))}
+.sc.lst .folders{position:sticky;top:-2px;z-index:8;background:color-mix(in srgb,var(--card) 74%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6)}
+.hd.chl h1{display:flex;align-items:center;gap:6px}
+.hd.chl h1 .lgimg{display:block;height:18px;flex:none;opacity:.85}
+.hd.chl .hsr{opacity:var(--st,0);transform:scale(calc(.6 + var(--st,0)*.4));pointer-events:auto}
+.hd.chl .hsr svg{width:23px;height:23px}
+.mini3{max-width:calc(var(--st,0)*78px)}
+.mini3 .av{width:34px;height:34px;margin-right:-13px;border:0;box-shadow:0 0 0 2px #3fd07a,0 0 0 4px var(--card);flex:none;font-size:14px}
+.mini3{padding:4px 0 4px 4px}
+.mini3 .av:last-child{margin-right:6px}
+/* окно отправки подарка */
+.sh.gsend{padding:0 0 calc(14px + env(safe-area-inset-bottom,0px));text-align:center}
+.sh.gsend .gs-t{text-align:left;margin:0;padding:18px 20px;font-size:19px}
+.gs-bg{padding:12px 14px;background:#0b0e12 radial-gradient(rgba(255,255,255,.08) 1.5px,transparent 2px) 0 0/22px 22px;color:#fff;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gs-pill{background:rgba(255,255,255,.12);border-radius:12px;padding:4px 10px;font-size:14px}
+.gs-card{width:230px;padding:12px;border-radius:18px;background:rgba(255,255,255,.1);font-size:14px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow-wrap:anywhere}
+.gs-card .ga{width:124px;height:124px}
+.gs-card .av{display:inline-grid;width:18px;height:18px;font-size:10px;vertical-align:-4px}
+.gs-card p{margin:0}
+.gs-look{background:rgba(255,255,255,.18);border-radius:16px;padding:5px 14px;font-weight:700}
+.gs-in{align-self:stretch;display:flex;align-items:center;gap:8px;padding:0 14px;height:38px;border-radius:19px;background:rgba(255,255,255,.12)}
+.gs-in input{flex:1;min-width:0;background:none;border:0;outline:0;color:#fff;font:inherit}
+.gs-hide{display:flex;justify-content:space-between;align-items:center;padding:13px 20px;font-weight:700}
+.gs-hide input{position:absolute;opacity:0}
+.gs-hide i{width:36px;height:20px;border-radius:10px;border:2px solid var(--mut);position:relative}
+.gs-hide i::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:var(--mut);transition:.2s}
+.gs-hide input:checked+i{border-color:var(--accent)}
+.gs-hide input:checked+i::after{left:18px;background:var(--accent)}
+.gs-note{margin:0;padding:8px 20px;text-align:left;font-size:13px;color:var(--mut)}
+.sh.gsend .gs-buy{width:calc(100% - 20px);margin:10px 10px 0;border-radius:24px}
 </style>
 </head>
 <body>
@@ -830,7 +862,7 @@ function chatList(){
  const arr=visible(),v=clst(),sc=V.sel&&arr.find(c=>ckey(c)===V.sel);
  const head=sc?`<div class="hd chl"><button class="hbtn" data-a="selx">✕</button><h1>${esc(cname(sc))}</h1><button class="hbtn dots3" data-a="selm">⋮</button></div>`
   :V.arch?`<div class="hd chl"><button class="hbtn" data-a="archc">${I('back')}</button><h1>Архив</h1><span class="hbtn"></span></div>`
-  :`<div class="hd chl"><div class="lgimg"></div><button class="mini3" data-a="sttop">${FEED.slice(0,3).map(f=>pav(PEERS[f.uid],'xs')).join('')}</button><h1>Numa</h1><button class="hbtn dots3" data-a="cmore">⋮</button></div>`;
+  :`<div class="hd chl"><div class="lgimg"></div><button class="mini3" data-a="sttop">${(S.stories.length?[av('xs')]:[]).concat(FEED.map(f=>pav(PEERS[f.uid],'xs'))).slice(0,3).join('')}</button><h1>Numa<span class="lgimg"></span></h1><button class="hbtn hsr" data-a="srch">${I('search')}</button><button class="hbtn dots3" data-a="cmore">⋮</button></div>`;
  return head+`<div class="sc lst">${V.arch?'':storyRow()+`<button class="sbar" data-a="srch">${I('search')}<span>Поиск чатов</span></button><div class="folders">${FOLD.map(f=>{const n=arr.filter(c=>c.un&&!v.arch.includes(ckey(c))&&inFold(c,f[0])).length;return `<button class="${fd===f[0]?'on':''}" data-a="fold" data-g="${f[0]}">${f[1]}${n?`<i>${n}</i>`:''}</button>`}).join('')}</div>`}<div class="lw" id="cl">${chatItems()}</div></div>`;
 }
 function viewStories(uid){
@@ -1026,7 +1058,7 @@ let VP=null;
 async function loadUser(uid){const v=VP={uid,p:PEERS[uid]||await getPeer(uid),stories:[],gifts:[],pt:'gifts'};watchPeer(uid);
  const get=c=>getDocs(query(collection(fs,'users',uid,c),orderBy('ts','desc')));const done=()=>{if(VP===v&&V.sub==='user:'+uid)render()};
  get('stories').then(a=>{v.stories=a.docs.map(d=>d.data());done()}).catch(()=>{});
- get('gifts').then(b=>{v.gifts=b.docs.map(d=>({_id:d.id,...d.data()})).filter(g=>!g.hid);done();Promise.all([...new Set(v.gifts.map(g=>g.from).filter(Boolean))].map(u=>getPeer(u))).then(done)}).catch(()=>{})}
+ get('gifts').then(b=>{v.gifts=b.docs.map(d=>({_id:d.id,...d.data()})).filter(g=>!g.hid).map(g=>g.hide&&uid!==U.uid?{...g,from:'',c:''}:g);done();Promise.all([...new Set(v.gifts.map(g=>g.from).filter(Boolean))].map(u=>getPeer(u))).then(done)}).catch(()=>{})}
 function userProfile(){
  if(!VP)return hd('Профиль',1);
  const p=VP.p,rt=rate(p,VP.gifts.length,VP.stories.length),pt=VP.pt==='archive'?'gifts':VP.pt;
@@ -1086,7 +1118,7 @@ function render(){
  initPhead();
  const pt2=$('#ptit'),psc=$('.sc.ctr');if(pt2&&psc&&!psc._pt){psc._pt=1;const f=()=>{const k=Math.min(1,Math.max(0,(psc.scrollTop-150)/70));pt2.style.opacity=k;pt2.style.transform=`translateY(${(1-k)*10}px)`;pt2.parentNode.classList.toggle('sol',k>.4)};psc.addEventListener('scroll',f,{passive:true});f()}
  const cq=$('#cq');if(cq&&!soft){cq.oninput=()=>{V.cq=cq.value;const c=$('#cl');if(c)c.innerHTML=chatItems();gsearch()};cq.focus();cq.setSelectionRange(cq.value.length,cq.value.length);gsearch()}
- const lst=$('.sc.lst');if(lst&&!soft){if(V.ls==null)lst.scrollTop=0;else lst.scrollTop=V.ls;V.ls=lst.scrollTop;lst.addEventListener('scroll',()=>{V.ls=lst.scrollTop},{passive:true})}
+ const lst=$('.sc.lst');if(lst&&!soft){if(V.ls==null)lst.scrollTop=0;else lst.scrollTop=V.ls;V.ls=lst.scrollTop;document.getElementById('app').style.setProperty('--st',Math.min(1,lst.scrollTop/90));lst.addEventListener('scroll',()=>{V.ls=lst.scrollTop},{passive:true})}
  const cph=$('#cph');if(cph)cph.onchange=()=>{const f=cph.files[0],id=V.sub.split(':')[1];if(f)fit(f,320,d=>{CHN[id].photo=d;updateDoc(doc(fs,'channels',id),{photo:d}).catch(()=>toast('Не удалось сохранить аватар'));const a=$('.av.big,.pcover');a.style.backgroundImage=`url(${d})`;a.textContent=''})};
  const sp=$('#sp');if(sp)sp.onchange=()=>{const f=sp.files[0];if(f)fit(f,640,async d=>{if(S.stories.length>=24){toast('Максимум 24 публикации');return}await addDoc(collection(fs,'users',U.uid,'stories'),{img:d,ts:Date.now()});toast('Добавлено')})};
  const ph=$('#ph');if(ph)ph.onchange=()=>{const f=ph.files[0];if(!f)return;const r=new FileReader();
@@ -1116,11 +1148,14 @@ function shop(to){if(Date.now()-SOLDAT>5000){SOLDAT=Date.now();Promise.all(Objec
  return `<div class="top"><button class="rb" data-a="back">${I('back')}</button><span style="flex:1"></span><span class="bal2">Баланс<br><i class="st"></i> ${S.stars}</span></div><div class="sc ctr"><div class="shero">${sparks()}${pav(p,'big')}</div><h2>${to===U.uid?'Купить подарок':'Подарок: '+esc(p.name)}</h2><p class="mut">Редкий подарок можно превратить в коллекционный.</p>
  <div class="seg">${[['all','Все'],['col','Коллекционные']].map(t=>`<button class="${(col?'col':'all')===t[0]?'on':''}" data-a="stab" data-g="${t[0]}">${t[1]}</button>`).join('')}</div>
  <div class="shg">${GIFTS.map((g,i)=>{const l=LIM[g[0]];if(col&&!l)return'';const end=l&&SOLD[g[0]]>=l.max;return `<button class="shi" data-a="pick" data-g="${i}:${to}">${l?`<span class="rb2 ${end?'end':''}">${end?'продан':'редкий'}</span>`:''}${gart(g[0])}<span class="pr"><i class="st"></i> ${g[1]}</span>${l?`<small>Куплено ${SOLD[g[0]]==null?'…':Math.min(SOLD[g[0]],l.max)} из ${l.max}</small>`:''}</button>`}).join('')}</div></div>`}
-function pick(g){const [i,to]=g.split(':');PICK=+i;const gi=GIFTS[PICK];overlay(`${gart(gi[0])}<h3>${LIM[gi[0]]?tt(gi[0]):gi[0]}</h3><input class="inp" id="gc" maxlength="120" placeholder="Подпись (необязательно)"><button class="btn" data-a="buyok" data-g="${to}">Купить за <i class="st"></i> ${gi[1]}</button>`)}
+function pick(g){const [i,to]=g.split(':');PICK=+i;const gi=GIFTS[PICK],self=to===U.uid,n=esc(S.me.name),who=esc(self?S.me.name:PEERS[to]?.name||'получатель');
+ overlay(`<h3 class="gs-t">Отправить подарок</h3><div class="gs-bg"><div class="gs-pill">${n} отправил(а) Вам подарок стоимостью ${gi[1]} звёзд</div><div class="gs-card">${gart(gi[0])}<div>Подарок от ${av('xs')} ${n}</div><p id="gsm">Вы можете добавить этот подарок в профиль.</p><span class="gs-look">Посмотреть</span></div><label class="gs-in"><input id="gc" maxlength="120" placeholder="Ваше сообщение" autocomplete="off"><span>☺</span></label></div>${self?'':`<div id="ghb" hidden><label class="gs-hide"><span>Скрыть моё имя</span><input type="checkbox" id="gh"><i></i></label><p class="gs-note">Имя и сообщение не будут показаны тем, кто смотрит профиль ${who}. Их увидит только ${who}.</p></div>`}<button class="btn gs-buy" data-a="buyok" data-g="${to}">${self?'Купить':'Отправить подарок'} за ★ ${gi[1]}</button>`);
+ $('.ov .sh').classList.add('gsend');$('#gc').oninput=e=>$('#gsm').textContent=e.target.value||'Вы можете добавить этот подарок в профиль.';
+ api('caps',{}).then(r=>{if(r.hide&&$('#ghb'))$('#ghb').hidden=false}).catch(()=>{})}
 function confetti(){const c=document.createElement('div');c.className='cfb';c.innerHTML=Array.from({length:90},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360|0},90%,60%);--x:${Math.random()*120-60|0}px;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3000)}
-async function buy(to){if(BUSY)return;const gi=GIFTS[PICK],cm=$('#gc').value.trim();if(S.stars<gi[1]){toast('Не хватает звёзд');return}BUSY=true;
+async function buy(to){if(BUSY)return;const gi=GIFTS[PICK],cm=$('#gc').value.trim();if(S.stars<gi[1]){toast('Не хватает звёзд');return}BUSY=true;const hide=!!$('#gh')?.checked;
  try{const b=$('.ov .btn');if(b)b.textContent='Покупаем…';
-  const p=to===U.uid?S.me:await getPeer(to),{no}=await api('buy',{name:gi[0],to,comment:cm});if(LIM[gi[0]])SOLD[gi[0]]=no;document.querySelectorAll('.ov').forEach(o=>o.remove());
+  const p=to===U.uid?S.me:await getPeer(to),{no}=await api('buy',{name:gi[0],to,comment:cm,hide});if(LIM[gi[0]])SOLD[gi[0]]=no;document.querySelectorAll('.ov').forEach(o=>o.remove());
   if(to!==U.uid)sendMsg(to,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm,no}).catch(()=>{});
   if(to===U.uid){V.tab='profile';V.ptab='gifts';V.sub=null}else{watchPeer(to);listen(to);V.sub='chat:'+to}
   anim='push';render();confetti()}
