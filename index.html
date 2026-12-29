@@ -727,6 +727,8 @@ const setOf=x=>SETS[x.g||'Пепе'];
 const pmUrl=(k,ext)=>{const [dir,name]=k.split('/');return PMU+dir+(ext==='png'?'/png/':'/')+encodeURIComponent(name)+'.'+ext};
 const tgsAt=u=>fetch(u).then(r=>{if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()});
 const isPM=x=>!!setOf(x);
+document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||!i.src.startsWith(PMU))return;const dir=i.src.slice(PMU.length).split('/')[0],g=Object.keys(SETS).find(k=>SETS[k][0]===dir);
+ const src=g&&(gimg(g).match(/src="([^"]+)"/)||[])[1];if(src)i.src=src},true);
 /* старые улучшенные Пепе тоже получают новую модель: всегда одну и ту же для одного подарка */
 const pmOf=x=>{const l=setOf(x)[1];return l.includes(x.pm)?x.pm:l[((+x.m||0)*13+(+x.b||0)*5+(+x.p||0))%l.length]};
 const pmKey=(x,name=pmOf(x))=>setOf(x)[0]+'/'+name;
@@ -869,8 +871,8 @@ function chk(){
 }
 
 const pav=(p,c='')=>p&&p.photo?`<div class="av ${c}" style="background-image:url(${esc(p.photo)})"></div>`:`<div class="av ${c}">${esc(((p&&p.name)||'?').charAt(0).toUpperCase())}</div>`;
-let BOT=null,BOTQ=false;const LG={num:'',sent:false,mail:false};
-function loadBot(){if(BOT||BOTQ)return;BOTQ=true;getDoc(doc(fs,'config','bot')).then(x=>{if(x.exists()){BOT=x.data();if(!U||V.sub==='topup')render()}}).catch(()=>{}).finally(()=>BOTQ=false)}
+let BOT=JSON.parse(localStorage.getItem('numa_bot')||'null'),BOTQ=false,BOTF=false;const LG={num:'',sent:false,mail:false};
+function loadBot(){if(BOTF||BOTQ)return;BOTQ=true;getDoc(doc(fs,'config','bot')).then(x=>{if(x.exists()){BOT=x.data();BOTF=true;localStorage.setItem('numa_bot',JSON.stringify(BOT));if(!U||V.sub==='topup')render()}}).catch(()=>{}).finally(()=>BOTQ=false)}
 const botLink=p=>BOT?`https://t.me/${encodeURIComponent(BOT.name)}${p?'?start='+p:''}`:'';
 function authScreen(){loadBot();const head='<div class="reg"><div class="lgimg lgbig"></div><h2>Вход в Numa</h2>';
  if(LG.mail)return head+`<p class="mut">Для старых аккаунтов</p><input id="em" class="inp" type="email" placeholder="Почта"><input id="pw" class="inp" type="password" placeholder="Пароль"><button class="btn" data-a="login">Войти</button><button class="btn ghost" data-a="lgmail">Назад</button></div>`;
@@ -1233,7 +1235,7 @@ function pick(g){const [i,to]=g.split(':');PICK=+i;const gi=GIFTS[PICK],self=to=
 function confetti(){const c=document.createElement('div');c.className='cfb';c.innerHTML=Array.from({length:90},()=>`<i style="left:${Math.random()*100}%;background:hsl(${Math.random()*360|0},90%,60%);--x:${Math.random()*120-60|0}px;animation-delay:${(Math.random()*.4).toFixed(2)}s"></i>`).join('');document.body.append(c);setTimeout(()=>c.remove(),3000)}
 async function buy(to){if(BUSY)return;const gi=GIFTS[PICK],cm=$('#gc').value.trim();if(S.stars<gi[1]){toast('Не хватает звёзд');return}BUSY=true;const hide=!!$('#gh')?.checked;
  try{const b=$('.ov .btn');if(b)b.textContent='Покупаем…';
-  const p=to===U.uid?S.me:await getPeer(to),{no}=await api('buy',{name:gi[0],to,comment:cm,hide});if(LIM[gi[0]])SOLD[gi[0]]=no;document.querySelectorAll('.ov').forEach(o=>o.remove());
+  const [,{no}]=await Promise.all([to===U.uid?0:getPeer(to),api('buy',{name:gi[0],to,comment:cm,hide})]);if(LIM[gi[0]])SOLD[gi[0]]=no;document.querySelectorAll('.ov').forEach(o=>o.remove());
   if(to!==U.uid)sendMsg(to,'Подарок: '+gi[0],{gift:gi[0],price:gi[1],c:cm,no}).catch(()=>{});
   if(to===U.uid){V.tab='profile';V.ptab='gifts';V.sub=null}else{watchPeer(to);listen(to);V.sub='chat:'+to}
   anim='push';render();confetti()}
@@ -1327,10 +1329,10 @@ function reel(el,a,end,ms,draw){const items=[draw(end),...Array.from({length:Mat
  el.firstChild.animate([{transform:`translateY(-${(items.length-1)/items.length*100}%)`},{transform:'translateY(0)'}],{duration:ms,easing:'cubic-bezier(.15,.7,.2,1)',fill:'both'})}
 function spin(x){const lab=a=>i=>`<div>${a[i][0]} <em class="pc">${a[i][1]}%</em></div>`;
  sheetBody(`<div id="stage"><div class="sbg"></div><div class="swin"></div></div><div class="grp">${[['Модель','rm'],['Фон','rb'],['Узор','rp']].map(r=>`<div class="sr"><span class="sl">${r[0]}</span><span class="sv rw" id="${r[1]}"></span></div>`).join('')}</div><button class="btn" id="skip">Пропустить</button>`);
- const ml=isPM(x)?setOf(x)[1]:null;reel($('#rm'),ml||NM,ml?ml.indexOf(pmOf(x)):x.m,1400,ml?lab(ml.map(n=>[n,pct(x,n)])):lab(mods(x.g)));reel($('#rb'),NB,x.b,2100,lab(NB));reel($('#rp'),NP,x.p,2800,lab(NP));
- if(ml)reel($('.swin'),ml,ml.indexOf(pmOf(x)),1400,i=>ml[i]===pmOf(x)?`<div>${gart('pm:'+pmKey(x))}</div>`:`<div><img src="${pmUrl(pmKey(x,ml[i]),'png')}" alt=""></div>`);else reel($('.swin'),NM,x.m,1400,i=>`<div>${gimg(x.g||'Пепе').replace('<img','<img style="filter:'+NM[i][2]+'"')}${acc(x.g,i)}</div>`);
- reel($('.sbg'),NB,x.b,2800,i=>{const k={b:i,p:(x.p+i+NP.length-x.b)%NP.length};return `<div style="background:${bgc(k)}">${pat(k)}</div>`});
- return new Promise(ok=>{const t=setTimeout(ok,2900);$('#skip').onclick=()=>{$('.ov .sh')?.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===1)a.finish()});clearTimeout(t);setTimeout(ok,600)}})}
+ const ml=isPM(x)?setOf(x)[1]:null;reel($('#rm'),ml||NM,ml?ml.indexOf(pmOf(x)):x.m,500,ml?lab(ml.map(n=>[n,pct(x,n)])):lab(mods(x.g)));reel($('#rb'),NB,x.b,700,lab(NB));reel($('#rp'),NP,x.p,900,lab(NP));
+ if(ml)reel($('.swin'),ml,ml.indexOf(pmOf(x)),500,i=>ml[i]===pmOf(x)?`<div>${gart('pm:'+pmKey(x))}</div>`:`<div><img src="${pmUrl(pmKey(x,ml[i]),'png')}" alt=""></div>`);else reel($('.swin'),NM,x.m,500,i=>`<div>${gimg(x.g||'Пепе').replace('<img','<img style="filter:'+NM[i][2]+'"')}${acc(x.g,i)}</div>`);
+ reel($('.sbg'),NB,x.b,900,i=>{const k={b:i,p:(x.p+i+NP.length-x.b)%NP.length};return `<div style="background:${bgc(k)}">${pat(k)}</div>`});
+ return new Promise(ok=>{const t=setTimeout(ok,950);$('#skip').onclick=()=>{$('.ov .sh')?.getAnimations({subtree:true}).forEach(a=>{if(a.effect.getTiming().iterations===1)a.finish()});clearTimeout(t);setTimeout(ok,600)}})}
 
 function popMenu(el,items){document.querySelector('.pop')?.remove();const m=document.createElement('div');m.className='pop';
  items.forEach(([t,d,f])=>{const b=document.createElement('button');b.innerHTML=`<svg class="vi" viewBox="0 0 24 24"><path d="${d}"/></svg><span>${t}</span>`;b.onclick=()=>{m.remove();f()};m.append(b)});
@@ -1490,8 +1492,8 @@ async function ofAnswer(id,yes){if(OFBUSY.has(id))return;OFBUSY.add(id);
  catch(e){toast(e.message)}finally{OFBUSY.delete(id)}}
 
 async function api(a,data){loadBot();for(let i=0;!BOT&&i<50;i++)await wait(100);if(!BOT)throw Error('Нет связи с сервером');
- let r;try{r=await fetch(BOT.url+'/api',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await auth.currentUser.getIdToken()},body:JSON.stringify({a,...data})})}catch(e){throw Error('Нет связи с сервером')}
- const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.error||'Ошибка сервера');if(d.stars!=null){S.stars=d.stars;S.me.stars=d.stars;cacheMe()}return d}
+ let r;const t0=Date.now();try{r=await fetch(BOT.url+'/api',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+await auth.currentUser.getIdToken()},body:JSON.stringify({a,...data})})}catch(e){throw Error('Нет связи с сервером')}
+ const d=await r.json().catch(()=>({}));if(Date.now()-t0>5000)toast('Сервер отвечал '+Math.round((Date.now()-t0)/1000)+' с');if(!r.ok)throw Error(d.error||'Ошибка сервера');if(d.stars!=null){S.stars=d.stars;S.me.stars=d.stars;cacheMe()}return d}
 async function act(a,g){
   if(homeAct(a,g))return;
  if(a==='nmore'){nmore();return}
