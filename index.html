@@ -728,7 +728,7 @@ let tick=0;new MutationObserver(()=>{if(tick)return;tick=requestAnimationFrame((
 function play(){document.querySelectorAll('.lot').forEach(e=>{if(e.dataset.on===e.dataset.n)return;unlot(e);SEE.unobserve(e);e.dataset.on=e.dataset.n;SEE.observe(e)})}
 const painted=h=>{const c=h.querySelector('canvas');if(!c||!c.width)return false;const t=document.createElement('canvas');t.width=t.height=24;const x=t.getContext('2d');x.drawImage(c,0,0,24,24);return x.getImageData(0,0,24,24).data.some((v,i)=>i%4===3&&v>0)};
 /* один раз сообщает на экране, почему подарок стоит на месте */
-const WHY=new Set();const why=(n,t)=>{if(WHY.has(n))return;WHY.add(n);toast('Нет анимации: '+n.replace('pm:','')+', '+t)};
+const WHY=new Set();const why=(n,t)=>{if(WHY.has(n))return;WHY.add(n);toast('Нет анимации: '+decodeURIComponent(n.replace('pm:',''))+'. '+t)};
 async function startLot(e){const n=e.dataset.n;if(e._run===n)return;unlot(e);e._run=n;
  try{LOT=LOT||new Promise((ok,no)=>{const c=document.createElement('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie.min.js';c.onload=ok;c.onerror=()=>{LOT=null;no()};document.head.append(c)});
   const own={'Пепе':['Plush%20Pepe/Original',()=>TGS],'Тёмный плюшевый':['Resistance%20Dog/Original',()=>TG[n]]}[n];
@@ -737,7 +737,9 @@ async function startLot(e){const n=e.dataset.n;if(e._run===n)return;unlot(e);e._
   const a=lottie.loadAnimation({container:h,renderer:kind,loop:true,autoplay:true,animationData:JSON.parse(JSON.stringify(d)),rendererSettings:{dpr:Math.min(devicePixelRatio||1,2),clearCanvas:true}});ANI.set(e,a);a.setSubframe(false);
   let tries=0;const check=()=>{if(ANI.get(e)!==a)return;let ok=false;try{if(kind==='canvas')ok=painted(h);else{const r=h.querySelector('svg').getBBox();ok=r.width>50&&r.height>50}}catch(q){}
    if(ok){h.classList.add('ok');return}if(++tries<12){setTimeout(check,150);return}
-   unlot(e);e._run=n;if(kind==='canvas')run('svg');else why(n,'плеер ничего не нарисовал')};setTimeout(check,60)};
+   let info='';try{a.addEventListener('error',x=>{info=info||String(x.nativeError&&x.nativeError.message||x.type)});a.goToAndPlay(1,true);
+    info=(info||'ошибки нет')+'; загружен '+(a.isLoaded?'да':'нет')+', кадров '+Math.round(a.totalFrames||0)+', линий '+h.querySelectorAll('path').length+', версия '+lottie.version}catch(q){info=String(q&&q.message||q)}
+   unlot(e);e._run=n;if(kind==='canvas')run('svg');else why(n,info)};setTimeout(check,60)};
   run('canvas')}catch(q){delete e._run;why(n,'файл не загрузился ('+(q&&q.message||q||'сеть')+')')}}
 const trow=(l,a,i,id)=>`<div class="sr"><span class="sl">${l}</span><span class="sv" id="${id}">${a[i][0]} <em class="pc">${a[i][1]}%</em></span></div>`;
 const nhead=(x,live)=>`<div class="nhd" id="nhd" style="background:${bgc(x)}">${pat(x)}${nart(x,live)}<h3>${tt(x.g)} <small>#${x.no||'?'}</small></h3><p>${ML(x)[MI(x)][0]}</p></div>`;
